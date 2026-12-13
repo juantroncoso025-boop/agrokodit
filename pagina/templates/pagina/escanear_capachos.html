@@ -1,0 +1,67 @@
+{% extends 'pagina/base.html' %}{% load static %}
+{% block titulo %}Registrar capachos | AgroKODIT{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'cartelera/css/asistencia-qr.css' %}"><link rel="stylesheet" href="{% static 'cartelera/css/capachos.css' %}">{% endblock %}
+{% block contenido %}
+{{ cosecheros_offline|json_script:"cosecheros-capachos" }}
+<div class="panel-agro" id="aplicacion-capachos" data-identificar="{% url 'identificar_capachos' %}" data-registrar="{% url 'registrar_capachos' %}" data-resumen="{% url 'resumen_planillera' %}">
+    <a class="volver-panel" href="{% url 'panel_planillero' %}">&larr; Mi panel</a>
+    <span class="etiqueta">Producci&oacute;n</span><h1>Registrar capachos de manzana</h1>
+    <p id="estado-capachos" role="status" aria-live="polite">Pulsa &laquo;Abrir c&aacute;mara&raquo; para escanear el QR del trabajador.</p>
+    <div class="escaner-qr">
+        <div id="camara-capachos" aria-label="Vista de la c&aacute;mara para escanear QR"></div>
+        <div class="acciones-modulo">
+            <button id="abrir-camara-capachos" class="boton" type="button">Abrir c&aacute;mara</button>
+            <button id="cerrar-camara-capachos" class="boton salir" type="button" hidden>Cerrar c&aacute;mara</button>
+        </div>
+        <label class="cargar-qr" for="archivo-capachos">Tambi&eacute;n puedes leer una imagen QR</label>
+        <input id="archivo-capachos" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+    </div>
+    <form id="form-capachos" class="formulario-operativo" hidden>
+        {% csrf_token %}
+        <h2 id="nombre-cosechero-capachos"></h2>
+        <p id="rut-cosechero-capachos"></p>
+        <p id="huerto-cosechero-capachos"></p>
+        <p id="total-capachos-cosechero">Capachos registrados hoy: 0</p>
+        <p id="estado-asistencia-cosechero">Asistencia: Sin asistencia registrada</p>
+        <p id="ultimo-registro-capachos">Último registro de producción: Sin registros</p>
+        <label for="cantidad-capachos">Capachos entregados</label>
+        <input id="cantidad-capachos" name="cantidad" type="number" min="1" value="1" step="1" inputmode="numeric">
+        <label for="kilos-capachos">Kilos realizados</label>
+        <input id="kilos-capachos" name="kilos" type="number" min="0" step="0.01" inputmode="decimal">
+        <label for="bines-capachos">Bines realizados</label>
+        <input id="bines-capachos" name="bins" type="number" min="0" step="1" inputmode="numeric">
+        <p>Ingresa al menos una cantidad. Las entregas se acumulan durante el día.</p>
+        <label for="planilla-capachos">Jornada / planilla (opcional)</label>
+        <select id="planilla-capachos" name="planilla"><option value="">Sin vincular a una planilla</option>{% for planilla in planillas_capachos %}<option value="{{ planilla.pk }}">{{ planilla.fecha|date:'d/m/Y' }} · {{ planilla.cuartel }}</option>{% endfor %}</select>
+        <div class="acciones-modulo">
+            <button class="boton" type="submit">Confirmar entrega</button>
+            <button id="cancelar-capachos" class="boton salir" type="button">Cancelar y volver a escanear</button>
+        </div>
+    </form>
+    <section class="lista-cosecheros-capachos" aria-labelledby="titulo-lista-cosecheros">
+        <h2 id="titulo-lista-cosecheros">Registrar desde el listado</h2>
+        <label for="buscar-cosechero-capachos">Buscar por nombre, apellido o RUT</label>
+        <input id="buscar-cosechero-capachos" type="search" placeholder="Ej.: Ana, Pérez o 12.345.678-5" autocomplete="off">
+        <div id="lista-cosecheros-capachos" class="lista-trabajadores-capachos"></div>
+    </section>
+    <div id="resultado-capachos" class="resultado-qr" hidden>
+        <h2>Entrega registrada correctamente</h2>
+        <p id="detalle-resultado-capachos"></p>
+        <button id="otro-capacho" class="boton" type="button">Registrar otra entrega</button>
+    </div>
+    <section class="estado-registros-capachos" aria-labelledby="titulo-estado-capachos">
+        <h2 id="titulo-estado-capachos">Estado de los registros</h2>
+        <div class="acciones-modulo"><button id="sincronizar-capachos" class="boton" type="button">Sincronizar pendientes</button></div>
+        <div class="tabla-gestion" tabindex="0"><table><thead><tr><th>Trabajador</th><th>Capachos</th><th>Kilos</th><th>Bines</th><th>Fecha y hora</th><th>Estado del registro</th><th>Acción</th></tr></thead><tbody id="filas-capachos"><tr><td colspan="7">No hay registros en este dispositivo.</td></tr></tbody></table></div>
+    </section>
+    <section class="resumen-planillera" aria-labelledby="titulo-resumen-planillera">
+        <h2 id="titulo-resumen-planillera">Resumen diario de producción</h2>
+        <label for="fecha-resumen-planillera">Fecha</label>
+        <input id="fecha-resumen-planillera" type="date">
+        <div class="tabla-gestion" tabindex="0" role="region" aria-label="Producción diaria de cosecheros"><table><thead><tr><th>Cosechero</th><th>RUT</th><th>Capachos</th><th>Kilos</th><th>Bines</th><th>Horas de entrega</th></tr></thead><tbody id="filas-resumen-planillera"><tr><td colspan="6">Cargando producción...</td></tr></tbody><tfoot><tr><th colspan="2">Totales</th><th id="total-capachos-planillera">0</th><th id="total-kilos-planillera">0</th><th id="total-bines-planillera">0</th><th>—</th></tr></tfoot></table></div>
+    </section>
+    <p class="ayuda-qr">La c&aacute;mara necesita permiso del navegador y una direcci&oacute;n HTTPS o localhost. En celulares se intenta usar la c&aacute;mara trasera.</p>
+    <noscript><p>Activa JavaScript para usar el esc&aacute;ner QR.</p></noscript>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'cartelera/js/vendor/html5-qrcode-2.3.8.min.js' %}" defer></script><script src="{% static 'cartelera/js/capachos.js' %}" defer></script>{% endblock %}

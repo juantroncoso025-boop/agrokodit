@@ -1,0 +1,123 @@
+{% extends 'pagina/base.html' %}
+{% load static %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'cartelera/css/normativa.css' %}">{% endblock %}
+{% block contenido %}
+<section id="inicio" class="bienvenido" aria-label="Bienvenida a AgroKODIT">
+    {% if user.is_authenticated %}
+    <h1>Hola, {{ user.username }}</h1>
+    <p>Bienvenido a AgroKODIT, tu espacio de gestión agrícola.</p>
+    {% else %}
+    <span class="etiqueta">Bienvenido a AgroKODIT</span>
+    <h1>La gestión de tu campo comienza aquí</h1>
+    <p>Una plataforma para organizar personas, territorio y producción en tu empresa agrícola.</p>
+    <div class="acciones acciones-inicio">
+        <a href="{% url 'login' %}" class="boton" data-abrir-login>Iniciar sesión</a>
+        <a href="#conoce-agrokodit" class="enlace-inicio">Conoce lo que hacemos ↓</a>
+    </div>
+    {% endif %}
+</section>
+{% if user.is_authenticated %}
+<section class="tarjetas">
+    <span class="etiqueta">{{ rol }}</span>
+    <h2>Tu espacio de trabajo</h2>
+    {% if rol == 'Administrador' %}
+        <p>Administra usuarios y roles. Tu rol también contempla la organización agrícola, los equipos y todos los reportes.</p>
+    {% elif rol == 'Supervisor' %}
+        <p>Supervisa a tus trabajadores asignados, valida asistencia y consulta sus cosechas y producción.</p>
+    {% elif rol == 'Cosechero' %}
+        <p>Consulta tu asistencia, tus registros de cosecha y tu producción personal.</p>
+    {% elif rol == 'Planillero' %}
+        <p>Registra cosechas, cajas y bins en las planillas y corrige tus registros abiertos.</p>
+    {% elif rol == 'Recursos Humanos' %}
+        <p>Administra trabajadores, consulta su historial y gestiona asistencia y sus reportes.</p>
+    {% else %}
+        <p>Tu cuenta necesita un rol de AgroKODIT. Contacta al administrador para que te lo asigne.</p>
+    {% endif %}
+    <div class="acciones">
+        {% if menu %}<a href="{% url 'panel' %}" class="boton">Ir a mi panel</a>{% endif %}
+        {% if gestiona_usuarios and user.is_staff %}<a href="{% url 'admin:auth_user_changelist' %}" class="boton">Gestionar usuarios y roles</a>{% endif %}
+    </div>
+</section>
+{% endif %}
+<section id="conoce-agrokodit" class="presentacion-inicio" aria-labelledby="titulo-presentacion">
+    <span class="etiqueta">Del campo a la información</span>
+    <h2 id="titulo-presentacion">Qué hacemos en AgroKODIT</h2>
+    <p>Desarrollamos una plataforma de gestión para empresas agrícolas. Nuestro objetivo es conectar a las personas, los lugares de trabajo y la producción, para que cada jornada tenga información clara y organizada.</p>
+    <div class="actividades-inicio">
+        <article class="actividad-inicio" aria-labelledby="titulo-territorio-inicio">
+            <figure class="imagen-actividad">
+                <img src="{% static 'cartelera/img/huerto-agrokodit.png' %}" alt="Ilustración de un huerto de manzanos organizado en hileras, con cerros al fondo." width="1536" height="1024" loading="lazy" decoding="async">
+                <figcaption>El territorio donde comienza cada jornada.</figcaption>
+            </figure>
+            <div class="texto-actividad">
+                <span class="numero-actividad">01 / Organización agrícola</span>
+                <h3 id="titulo-territorio-inicio">Cada labor, en su lugar</h3>
+                <p>Trabajamos en una estructura que relaciona la empresa con sus predios, huertos y cuarteles. Así, el trabajo del campo puede vincularse con el lugar donde se realiza.</p>
+                <ul>
+                    <li>Organización de predios, huertos y cuarteles.</li>
+                    <li>Relación de las labores con su lugar de trabajo.</li>
+                    <li>Seguimiento por cultivo y temporada.</li>
+                </ul>
+            </div>
+        </article>
+        <article class="actividad-inicio" aria-labelledby="titulo-equipo-inicio">
+            <figure class="imagen-actividad">
+                <img src="{% static 'cartelera/img/equipo-agricola.png' %}" alt="Ilustración de un jefe de cuadrilla y dos trabajadores revisando juntos una tablet en un huerto." width="1536" height="1024" loading="lazy" decoding="async">
+                <figcaption>Personas y equipos que trabajan conectados.</figcaption>
+            </figure>
+            <div class="texto-actividad">
+                <span class="numero-actividad">02 / Personas y equipos</span>
+                <h3 id="titulo-equipo-inicio">Un espacio para cada persona</h3>
+                <p>Contamos con accesos para administradores, supervisores, cosecheros, planilleros y Recursos Humanos. Cada rol tiene su propio panel y las funciones que corresponden a sus responsabilidades.</p>
+                <ul>
+                    <li>Usuarios y permisos según su rol.</li>
+                    <li>Organización del trabajo en cuadrillas y colleras.</li>
+                    <li>Asignaciones de labores y responsables.</li>
+                </ul>
+            </div>
+        </article>
+        <article class="actividad-inicio" aria-labelledby="titulo-cosecha-inicio">
+            <figure class="imagen-actividad">
+                <img src="{% static 'cartelera/img/cosecha-manzanas.png' %}" alt="Ilustración de un trabajador con guantes colocando manzanas recién cosechadas en una caja." width="1536" height="1024" loading="lazy" decoding="async">
+                <figcaption>El resultado del esfuerzo de cada jornada.</figcaption>
+            </figure>
+            <div class="texto-actividad">
+                <span class="numero-actividad">03 / Jornada y producción</span>
+                <h3 id="titulo-cosecha-inicio">Información desde la asistencia hasta la cosecha</h3>
+                <p>El proyecto contempla el registro de asistencia, labores y cosechas para conocer quién trabajó, dónde y qué produjo. Buscamos transformar esos registros en información útil para la empresa y sus equipos.</p>
+                <ul>
+                    <li>Entradas, salidas y horas trabajadas.</li>
+                    <li>Kilos cosechados, calidad, pérdidas y observaciones.</li>
+                    <li>Reportes de producción y rendimiento por período.</li>
+                </ul>
+            </div>
+        </article>
+    </div>
+    <p class="credito-imagenes">Imágenes ilustrativas del trabajo agrícola.</p>
+</section>
+{% include 'pagina/seccion_privacidad.html' with etiqueta_titulo='h2' etiqueta_tarjeta='h3' only %}
+{% if not user.is_authenticated %}
+<section class="acceso-inicio" aria-labelledby="titulo-acceso">
+    <div>
+        <h2 id="titulo-acceso">Ingresa a tu espacio de trabajo</h2>
+        <p>Inicia sesión con tu cuenta para acceder al panel de tu rol. Si necesitas una cuenta, contacta al administrador.</p>
+    </div>
+    <a href="{% url 'login' %}" class="boton" data-abrir-login>Iniciar sesión</a>
+</section>
+<dialog id="modal-login" class="modal-login" aria-labelledby="titulo-login-modal">
+    <section class="tarjeta login">
+        <button type="button" class="cerrar-login" data-cerrar-login aria-label="Cerrar inicio de sesión">×</button>
+        <span class="etiqueta">AgroKODIT</span>
+        <h2 id="titulo-login-modal">Iniciar sesión</h2>
+        <p>Ingresa con tu RUT y contraseña para continuar.</p>
+        {% include 'pagina/formulario_login.html' %}
+        <p class="ayuda">¿Necesitas una cuenta? Contacta al administrador.</p>
+    </section>
+</dialog>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if not user.is_authenticated %}
+<script src="{% static 'cartelera/js/login.js' %}" defer></script>
+{% endif %}
+{% endblock %}

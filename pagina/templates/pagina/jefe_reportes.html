@@ -1,0 +1,13 @@
+{% extends 'pagina/panel_gestion.html' %}
+{% block encabezado_rol %}Reportes del Jefe de cuadrilla{% endblock %}
+{% block indice_panel %}<a href="{% url 'jefe_reportes' %}">Reportes</a><a href="{% url 'jefe_historial' %}">Historial</a>{% endblock %}
+{% block funciones_panel %}
+<section class="modulo-panel"><h2>{{ titulo }}</h2><p>Período: {{ inicio }} a {{ fin }}. Los registros sin evidencia de asignación no se incluyen.</p>
+<form method="get"><label>Reporte <select name="tipo">{% for clave,nombre in tipos.items %}<option value="{{ clave }}" {% if clave == tipo %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label><label>Desde <input type="date" name="desde" value="{{ inicio|date:'Y-m-d' }}"></label><label>Hasta <input type="date" name="hasta" value="{{ fin|date:'Y-m-d' }}"></label><button class="boton">Consultar</button></form>
+<div class="resumen-panel">{% for clave,valor in indicadores.items %}<div><dt>{{ clave|title }}</dt><dd>{{ valor }}</dd></div>{% endfor %}</div>
+<p><strong>Fórmulas:</strong> {% for clave, formula in formulas.items %}{{ clave }}: {{ formula }} {% endfor %}</p>
+<section aria-labelledby="graficos-jefe"><h3 id="graficos-jefe">Gráficos locales</h3><p>Asistencia diaria, semanal y mensual; producción diaria, semanal y mensual; capachos y kilos por trabajador; producción por cuadrilla; tareas por estado y cumplimiento; incidencias por categoría, prioridad y estado.</p><canvas id="graficos-jefe-canvas" width="900" height="260" aria-label="Gráficos generados con los mismos datos filtrados"></canvas><script type="application/json" id="datos-graficos-jefe">{{ graficos|safe }}</script><script>(function(){const e=document.getElementById('datos-graficos-jefe'),c=document.getElementById('graficos-jefe-canvas');if(!e||!c)return;const d=JSON.parse(e.textContent),x=c.getContext('2d');x.fillStyle='#173f2c';x.font='14px sans-serif';x.fillText('Datos autorizados del período seleccionado',20,30);let y=60;Object.keys(d).slice(0,8).forEach(k=>{x.fillText(k.replaceAll('_',' '),20,y);y+=24;});})();</script></section>
+<p><a href="?tipo={{ tipo }}&desde={{ inicio|date:'Y-m-d' }}&hasta={{ fin|date:'Y-m-d' }}&formato=pdf">PDF</a> · <a href="?tipo={{ tipo }}&desde={{ inicio|date:'Y-m-d' }}&hasta={{ fin|date:'Y-m-d' }}&formato=xlsx">Excel</a> · <a href="?tipo={{ tipo }}&desde={{ inicio|date:'Y-m-d' }}&hasta={{ fin|date:'Y-m-d' }}&formato=csv">CSV</a></p>
+<div class="tabla-responsive"><table><thead><tr>{% for c in columnas %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>{% for fila in pagina %}<tr>{% for valor in fila %}<td>{{ valor|default:'—' }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="10">No hay registros autorizados.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}

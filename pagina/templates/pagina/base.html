@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+{% load static identificadores %}
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#173f2c">
+    <link rel="manifest" href="{% url 'manifiesto_offline' %}">
+    <link rel="apple-touch-icon" href="{% static 'cartelera/img/icono-192.png' %}">
+    <title>{% block titulo %}AgroKODIT{% endblock %}</title>
+    <script src="{% static 'cartelera/js/tema.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'cartelera/css/estilos.css' %}">
+    <link rel="stylesheet" href="{% static 'cartelera/css/navegacion.css' %}?v=2">
+    {% block estilos %}{% endblock %}
+</head>
+<body data-usuario-actual="{% if user.is_authenticated %}{{ user.pk|id_publico }}{% endif %}" data-solo-online="{% if ofrece_offline %}false{% else %}true{% endif %}"{% block atributos_body %}{% endblock %}>
+    {% include 'pagina/navegacion.html' %}
+    {% if entorno_pruebas %}<aside class="aviso-entorno-pruebas" role="note"><strong>Entorno de pruebas</strong> · Cuentas y datos ficticios · Puerto 8001</aside>{% endif %}
+    <main>
+        {% if messages %}<div class="avisos-gestion" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+        {% block contenido %} {% endblock %}
+    </main>
+    <footer class="pie-pagina">
+        <a href="{% url 'inicio' %}" class="marca-pie">AgroKODIT</a>
+        <p>Personas, territorio y producción. Conectados con el campo.</p>
+        {% if rol != 'Cosechero' %}<a href="{% url 'normativa' %}">Normativa y privacidad</a>{% endif %}
+        {% if ofrece_offline and rol != 'Cosechero' %}<a href="{% url 'aplicacion_offline' %}">Usar sin conexión</a>{% endif %}
+        <a href="{% url 'inicio' %}#inicio">Volver al inicio ↑</a>
+    </footer>
+    <script src="{% static 'cartelera/js/navegacion.js' %}" defer></script>
+    <script src="{% static 'cartelera/js/rut.js' %}" defer></script>
+    <script src="{% static 'cartelera/js/offline-store.js' %}" defer></script>
+    <script src="{% static 'cartelera/js/pwa.js' %}" data-worker="{% url 'service_worker' %}" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

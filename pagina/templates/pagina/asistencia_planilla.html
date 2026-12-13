@@ -1,0 +1,33 @@
+{% extends 'pagina/base.html' %}
+{% block titulo %}Asistencia de planilla · AgroKODIT{% endblock %}
+{% block contenido %}
+<div class="panel-agro">
+    <a class="volver-panel" href="{% url 'detalle_planilla' planilla.pk %}">← Planilla de {{ planilla.cuartel }}</a>
+    <span class="etiqueta">{{ rol }}</span>
+    <h1>Asistencia de la jornada</h1>
+    <p>{{ planilla.fecha|date:'d/m/Y' }} · {{ planilla.cuartel }}. Marca el estado con un clic. Presente y atrasado guardan automáticamente la hora actual del servidor.</p>
+    <div class="tabla-gestion" tabindex="0" role="region" aria-label="Asistencia de trabajadores de la planilla">
+        <table>
+            <thead><tr><th scope="col">Trabajador</th><th scope="col">Estado actual</th><th scope="col">Marcar asistencia</th></tr></thead>
+            <tbody>
+                {% for fila in filas_asistencia %}
+                <tr>
+                    <td>{{ fila.trabajador.nombre_completo }}</td>
+                    <td>{% if fila.asistencia %}{{ fila.asistencia.get_estado_display }}{% if fila.asistencia.entrada %} · {{ fila.asistencia.entrada|time:'H:i' }}{% endif %}{% else %}Sin registro{% endif %}</td>
+                    <td>
+                        <form method="post" action="{% url 'marcar_asistencia_planilla' planilla.pk fila.trabajador.pk %}" class="marcacion-rapida">
+                            {% csrf_token %}
+                            <button type="submit" name="estado" value="presente" class="boton">Presente</button>
+                            <button type="submit" name="estado" value="ausente" class="boton salir">Ausente</button>
+                            <button type="submit" name="estado" value="atrasado" class="boton salir">Atrasado</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3">No hay trabajadores asociados ni cosechas registradas en esta planilla.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1 @@
+{% extends 'pagina/panel_rol.html' %}{% block nombre_rol %}Administrador{% endblock %}{% block titulo_panel %}{{ titulo }}{% endblock %}{% block funciones_panel %}<form method="post">{% csrf_token %}{{ form.as_p }}<button class="boton" type="submit">Guardar</button> <a href="{% url 'administrador_huertos_cuadrillas' %}">Cancelar</a></form>{% endblock %}

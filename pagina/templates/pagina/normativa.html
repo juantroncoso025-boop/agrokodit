@@ -1,0 +1,7 @@
+{% extends 'pagina/base.html' %}
+{% load static %}
+{% block titulo %}Normativa y privacidad | AgroKODIT{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'cartelera/css/normativa.css' %}">{% endblock %}
+{% block contenido %}
+{% include 'pagina/seccion_privacidad.html' with etiqueta_titulo='h1' etiqueta_tarjeta='h2' only %}
+{% endblock %}

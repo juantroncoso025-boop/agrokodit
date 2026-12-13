@@ -1,0 +1,16 @@
+{% extends 'pagina/base.html' %}
+{% block contenido %}
+<div class="panel-agro">
+    <a class="volver-panel" href="{% url 'lista_modulo' 'trabajadores' %}">← Trabajadores</a>
+    <span class="etiqueta">{{ rol }}</span><h1>Historial de {{ trabajador.nombre_completo }}</h1>
+    <p>RUT: {{ trabajador.rut }} · Ingreso: {{ trabajador.fecha_ingreso }} · {% if trabajador.activo %}Activo{% else %}Inactivo{% endif %}</p>
+    <section class="modulo-panel"><h2>Cambios de la ficha</h2>
+    {% for movimiento in movimientos %}<article class="movimiento-historial">
+        <h3>{{ movimiento.descripcion }}</h3><p>{{ movimiento.fecha }} · {{ movimiento.responsable }}</p>
+        <dl>{% for campo, cambio in movimiento.cambios.items %}<dt>{{ campo }}</dt><dd>{{ cambio.antes|default:'—' }} → {{ cambio.despues }}</dd>{% endfor %}</dl>
+    </article>{% empty %}<p>Sin cambios registrados todavía.</p>{% endfor %}</section>
+    <section class="modulo-panel"><h2>Últimos registros de asistencia</h2>
+    <ul>{% for asistencia in asistencias %}<li>{{ asistencia.fecha }} · {{ asistencia.get_estado_display }} · {% if asistencia.validada %}Validada{% else %}Pendiente{% endif %}</li>{% empty %}<li>Sin registros de asistencia.</li>{% endfor %}</ul>
+    </section>
+</div>
+{% endblock %}

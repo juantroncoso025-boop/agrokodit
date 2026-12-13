@@ -1,0 +1,46 @@
+{% extends 'pagina/panel_rol.html' %}
+{% load static %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'cartelera/css/administrador.css' %}">{% endblock %}
+{% block nombre_rol %}Gerencia{% endblock %}
+{% block titulo_panel %}Panel ejecutivo de AgroKODIT{% endblock %}
+{% block descripcion_panel %}Indicadores y reportes de consulta, calculados sólo con registros acreditados.{% endblock %}
+{% block asistencia_personal_panel %}{% endblock %}
+{% block resumen_panel %}
+<form class="admin-filtros" method="get" aria-label="Filtros ejecutivos">
+    <div><label for="id_periodo">Período</label><select id="id_periodo" name="periodo"><option value="dia">Día</option><option value="semana">Semana</option><option value="mes">Mes</option><option value="personalizado">Personalizado</option></select></div>
+    <div><label for="id_desde">Desde</label><input id="id_desde" type="date" name="desde" value="{{ desde|date:'Y-m-d' }}"></div>
+    <div><label for="id_hasta">Hasta</label><input id="id_hasta" type="date" name="hasta" value="{{ hasta|date:'Y-m-d' }}"></div>
+    <div><label for="id_huerto">Huerto</label><select id="id_huerto" name="huerto"><option value="">Todos</option>{% for item in huertos %}<option value="{{ item.pk }}">{{ item.nombre }}</option>{% endfor %}</select></div>
+    <div><label for="id_cuadrilla">Cuadrilla</label><select id="id_cuadrilla" name="cuadrilla"><option value="">Todas</option>{% for item in cuadrillas %}<option value="{{ item.pk }}">{{ item.nombre }}</option>{% endfor %}</select></div>
+    <div><label for="id_variedad">Variedad</label><select id="id_variedad" name="variedad"><option value="">Todas</option>{% for item in variedades %}<option value="{{ item.pk }}">{{ item.nombre }}</option>{% endfor %}</select></div>
+    <button class="boton" type="submit">Aplicar filtros</button>
+</form>
+<p class="admin-periodo">Período consultado: {{ desde|date:'d/m/Y' }} a {{ hasta|date:'d/m/Y' }}. Sin registro y ausencia registrada se mantienen separados.</p>
+<section class="admin-indicadores" aria-label="Indicadores ejecutivos">
+    <article><span>Trabajadores</span><strong>{{ trabajadores_total }}</strong><small>{{ trabajadores_activos }} activos · {{ trabajadores_inactivos }} inactivos</small></article>
+    <article><span>Asistencia</span><strong>{% if porcentaje_asistencia is not None %}{{ porcentaje_asistencia }}%{% else %}N/D{% endif %}</strong><small>{{ presentes }} presentes · {{ atrasados }} atrasados · {{ ausentes }} ausencias</small></article>
+    <article><span>Sin registro</span><strong>{{ sin_registro }}</strong><small>No equivale a ausencia</small></article>
+    <article><span>Producción</span><strong>{{ kilos }} kg</strong><small>{{ bins }} bines · fuente Cosecha</small></article>
+    <article><span>Capachos</span><strong>{{ capachos }}</strong><small>unidades · fuente EntregaCapacho</small></article>
+    <article><span>Planillas</span><strong>{{ planillas_abiertas }} abiertas</strong><small>{{ planillas_cerradas }} cerradas</small></article>
+    <article><span>Inventario</span><strong>{% if existencia_confirmada is not None %}{{ existencia_confirmada }}{% else %}N/D{% endif %}</strong><small>{{ inventario_sin_inicializar }} saldos sin inicializar · {{ stock_bajo }} bajo mínimo</small></article>
+    <article><span>Tareas</span><strong>{{ tareas_pendientes }}</strong><small>{{ tareas_progreso }} en progreso · {{ tareas_completadas }} completadas</small></article>
+    <article><span>Incidencias</span><strong>{{ incidencias_pendientes }}</strong><small>{{ incidencias_urgentes }} urgentes sin resolver</small></article>
+    <article><span>Valorización acreditada</span><strong>{% if valor_produccion is not None %}{{ valor_produccion }}{% else %}N/D{% endif %}</strong><small>No representa utilidad, sueldo ni ingreso</small></article>
+</section>
+{% endblock %}
+{% block indice_panel %}<a href="#gerencia-modulos">Módulos</a><a href="#gerencia-graficos">Gráficos</a><a href="#gerencia-privacidad">Alcance</a>{% endblock %}
+{% block funciones_panel %}
+<section id="gerencia-modulos" class="admin-modulos" aria-label="Módulos de Gerencia">
+{% for clave,titulo in reporte_tipos.items %}<article class="admin-modulo"><span class="etiqueta">Consulta</span><h3>{{ titulo }}</h3><a class="boton" href="{% url reporte_url %}?reporte={{ clave }}">Abrir reporte</a></article>{% endfor %}
+</section>
+<section id="gerencia-graficos" class="admin-graficos" aria-label="Gráficos ejecutivos">
+<h2>Gráficos locales</h2>
+<div class="admin-grafico"><h3>Producción diaria</h3>{% for fila in dias_produccion %}<div class="barra-fila"><span>{{ fila.planilla__fecha|date:'d/m/Y' }}</span><b>{{ fila.kilos }} kg · {{ fila.bins }} bines</b></div>{% empty %}<p>No disponible para el período.</p>{% endfor %}</div>
+<div class="admin-grafico"><h3>Producción semanal y mensual</h3>{% for fila in semanas_produccion %}<div class="barra-fila"><span>Semana {{ fila.label }}</span><b>{{ fila.kilos }} kg · {{ fila.bins }} bines</b></div>{% endfor %}{% for fila in meses_produccion %}<div class="barra-fila"><span>Mes {{ fila.label }}</span><b>{{ fila.kilos }} kg · {{ fila.bins }} bines</b></div>{% endfor %}{% if not semanas_produccion and not meses_produccion %}<p>No disponible para el período.</p>{% endif %}</div>
+<div class="admin-grafico"><h3>Producción por huerto y cuadrilla</h3>{% for fila in produccion_huertos %}<div class="barra-fila"><span>{{ fila.huerto|default:'Sin huerto' }}</span><b>{{ fila.kilos }} kg</b></div>{% empty %}<p>No disponible para el período.</p>{% endfor %}{% for fila in produccion_cuadrillas %}<div class="barra-fila"><span>{{ fila.trabajador__cuadrilla__nombre|default:'Sin cuadrilla' }}</span><b>{{ fila.kilos }} kg</b></div>{% endfor %}</div>
+<div class="admin-grafico"><h3>Asistencia por estado</h3>{% for fila in asistencia_estados %}<div class="barra-fila"><span>{{ fila.estado }}</span><b>{{ fila.total }}</b></div>{% empty %}<p>No disponible; no hay registros.</p>{% endfor %}</div>
+<div class="admin-grafico"><h3>Tareas e incidencias por estado</h3>{% for fila in estados_tareas %}<div class="barra-fila"><span>Tarea · {{ fila.estado }}</span><b>{{ fila.total }}</b></div>{% endfor %}{% for fila in estados_incidencias %}<div class="barra-fila"><span>Incidencia · {{ fila.estado }}</span><b>{{ fila.total }}</b></div>{% endfor %}</div>
+</section>
+<aside id="gerencia-privacidad" class="admin-privacidad"><strong>Consulta ejecutiva</strong><p>Gerencia no registra, corrige ni valida asistencia, producción, planillas, inventario, precios, tareas o incidencias. No se muestran documentos privados, contratos individuales, remuneraciones, credenciales ni QR ajenos. Los historiales y auditoría global no se exponen desde este panel.</p></aside>
+{% endblock %}

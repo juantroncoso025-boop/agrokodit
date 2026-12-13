@@ -1,0 +1,3 @@
+{% extends 'pagina/base.html' %}
+{% block title %}{{ titulo }} | Administrador{% endblock %}
+{% block content %}<main class="container"><h1>{{ titulo }}</h1><p><a href="{% url 'administrador_cosechas' %}">Volver</a></p><form method="post">{% csrf_token %}{{ formulario.non_field_errors }}{{ formulario.as_p }}<button type="submit">Guardar</button></form><p>La operación no abre ni cierra planillas, no modifica asistencia ni precios históricos y exige auditoría.</p></main>{% endblock %}

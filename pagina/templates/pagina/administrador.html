@@ -1,0 +1,53 @@
+{% extends 'pagina/panel_rol.html' %}
+{% load static %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'cartelera/css/administrador.css' %}">{% endblock %}
+{% block nombre_rol %}Administrador{% endblock %}
+{% block titulo_panel %}Panel principal del Administrador{% endblock %}
+{% block descripcion_panel %}Consulta operativa autorizada y acceso a los módulos disponibles.{% endblock %}
+{% block asistencia_personal_panel %}{% endblock %}
+{% block resumen_panel %}
+<form class="admin-filtros" method="get" aria-label="Filtros del panel administrativo">
+    <div><label for="id_periodo">Período</label>{{ formulario_admin.periodo }}</div>
+    <div><label for="id_fecha">Fecha de referencia</label>{{ formulario_admin.fecha }}</div>
+    <div><label for="id_desde">Desde</label>{{ formulario_admin.desde }}</div>
+    <div><label for="id_hasta">Hasta</label>{{ formulario_admin.hasta }}</div>
+    <div><label for="id_huerto">Huerto</label>{{ formulario_admin.huerto }}</div>
+    <div><label for="id_cuadrilla">Cuadrilla</label>{{ formulario_admin.cuadrilla }}</div>
+    <div><label for="id_planillera">Planillera</label>{{ formulario_admin.planillera }}</div>
+    <button class="boton" type="submit">Aplicar filtros</button>
+    {% if formulario_admin.errors %}<p class="admin-error" role="alert">{{ formulario_admin.errors }}</p>{% endif %}
+</form>
+<p class="admin-periodo">Datos consultados: {{ desde|date:'d/m/Y' }} a {{ hasta|date:'d/m/Y' }}. Ausencias y falta de registro se muestran por separado.</p>
+<section class="admin-indicadores" aria-label="Indicadores administrativos">
+    <article><span>Trabajadores</span><strong>{{ trabajadores_total }}</strong><small>{{ trabajadores_activos }} activos · {{ trabajadores_inactivos }} inactivos</small></article>
+    <article><span>Asistencia</span><strong>{{ presentes }}</strong><small>{{ retrasos }} retrasos · {{ ausentes_registrados }} ausencias registradas</small></article>
+    <article><span>Sin registro</span><strong>{{ sin_registro }}</strong><small>No equivale a ausencia registrada</small></article>
+    <article><span>Producción</span><strong>{{ kilos_total }} kg</strong><small>{{ bins_total }} bins · {{ capachos_total }} capachos</small></article>
+    <article><span>Planillas</span><strong>{{ planillas_abiertas }} abiertas</strong><small>{{ planillas_cerradas }} cerradas</small></article>
+    <article><span>Organización</span><strong>{{ huertos_activos }} huertos</strong><small>{{ cuadrillas_activas }} cuadrillas activas</small></article>
+    <article><span>Recepciones</span><strong>{{ recepciones_total }}</strong><small>Recepciones registradas; stock no disponible</small></article>
+    <article><span>Tareas</span><strong>{{ tareas_pendientes }}</strong><small>{{ tareas_progreso }} en progreso</small></article>
+    <article><span>Incidencias</span><strong>{{ incidencias_pendientes }}</strong><small>{{ incidencias_urgentes }} urgentes sin resolver</small></article>
+</section>
+{% endblock %}
+{% block indice_panel %}{% for modulo in modulos_admin %}<a href="#admin-modulo-{{ forloop.counter }}">{{ modulo.titulo }}</a>{% endfor %}<a href="#admin-graficos">Gráficos</a><a href="#admin-actividad">Actividad reciente</a>{% endblock %}
+{% block funciones_panel %}
+<section class="admin-modulos" aria-label="Módulos del Administrador">
+{% for modulo in modulos_admin %}
+<article id="admin-modulo-{{ forloop.counter }}" class="admin-modulo{% if not modulo.activo %} admin-pendiente{% endif %}">
+    <span class="etiqueta">{% if modulo.activo %}Disponible{% else %}Pendiente{% endif %}</span><h3>{{ modulo.titulo }}</h3>
+    {% if modulo.activo %}<a class="boton" href="{{ modulo.url }}">{% if modulo.titulo == 'Usuarios y permisos' %}Usuarios y roles{% else %}Abrir módulo{% endif %}</a>{% if modulo.titulo == 'Cosechas' and escanea_cosechas_qr %}<a class="admin-enlace-secundario" href="{% url 'escanear_cosecha_qr' %}">Escanear cosecha QR</a>{% endif %}{% else %}<p>{{ modulo.nota }}</p>{% endif %}
+</article>
+{% endfor %}
+</section>
+<section id="admin-graficos" class="admin-graficos" aria-label="Gráficos locales">
+<h2>Gráficos operativos</h2>
+<div class="admin-grafico"><h3>Asistencia por estado</h3>{% for fila in asistencia_estados %}<div class="barra-fila"><span>{{ fila.estado }}</span><b>{{ fila.total }}</b></div>{% empty %}<p>No hay registros de asistencia en el período.</p>{% endfor %}</div>
+<div class="admin-grafico"><h3>Producción diaria y semanal</h3>{% for fila in produccion_dias %}<div class="barra-fila"><span>{{ fila.planilla__fecha|date:'d/m' }}</span><b>{{ fila.kilos }} kg · {{ fila.bins }} bins</b></div>{% empty %}<p>No hay producción en el período.</p>{% endfor %}<p class="admin-nota">Acumulado semanal: {% for fila in produccion_semanal %}{{ fila.label }}: {{ fila.kilos }} kg; {% empty %}No disponible{% endfor %}</p></div>
+<div class="admin-grafico"><h3>Capachos por huerto</h3>{% for fila in capachos_huertos %}<div class="barra-fila"><span>{{ fila.planilla__huerto|default:'Sin huerto' }}</span><b>{{ fila.capachos }}</b></div>{% empty %}<p>No hay capachos en el período.</p>{% endfor %}</div>
+<div class="admin-grafico"><h3>Kilos por huerto y cuadrilla</h3>{% for fila in produccion_huertos %}<div class="barra-fila"><span>{{ fila.huerto|default:'Sin huerto' }}</span><b>{{ fila.kilos }} kg</b></div>{% empty %}<p>No hay kilos en el período.</p>{% endfor %}{% for fila in produccion_cuadrillas %}<div class="barra-fila"><span>{{ fila.trabajador__cuadrilla__nombre|default:'Sin cuadrilla' }}</span><b>{{ fila.kilos }} kg</b></div>{% endfor %}</div>
+<div class="admin-grafico"><h3>Planillas, tareas e incidencias</h3>{% for fila in planillas_estado %}<div class="barra-fila"><span>{{ fila.label }}</span><b>{{ fila.total }}</b></div>{% endfor %}{% for fila in tareas_estado %}<div class="barra-fila"><span>Tarea · {{ fila.estado }}</span><b>{{ fila.total }}</b></div>{% endfor %}{% for fila in incidencias_estado %}<div class="barra-fila"><span>Incidencia · {{ fila.estado }}</span><b>{{ fila.total }}</b></div>{% endfor %}</div>
+</section>
+<section id="admin-actividad" class="admin-actividad"><h2>Actividad reciente</h2>{% for fila in actividad_admin %}<article><time datetime="{{ fila.fecha|date:'c' }}">{{ fila.fecha|date:'d/m/Y H:i' }}</time><strong>{{ fila.tipo }}</strong><span>{{ fila.detalle }}</span></article>{% empty %}<p>No hay actividad autorizada en el período.</p>{% endfor %}</section>
+<aside class="admin-privacidad"><strong>Alcance</strong><p>Este panel es de consulta y navegación. No administra inventario inexistente, no edita historiales y no muestra documentos privados, QR ajenos, remuneraciones ni secretos.</p></aside>
+{% endblock %}

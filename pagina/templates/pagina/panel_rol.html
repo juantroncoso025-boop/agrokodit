@@ -1,0 +1,47 @@
+{% extends 'pagina/base.html' %}
+{% load static %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'cartelera/css/panel-qr.css' %}?v=3">{% endblock %}
+{% block contenido %}
+<div class="panel-agro panel-escritorio">
+    {% block volver_panel %}<a class="volver-panel" href="{% url 'inicio' %}">← Volver al inicio</a>{% endblock %}
+    <div class="presentacion-panel{% if trabajador_qr %} presentacion-panel-con-qr{% endif %}">
+    <section class="cabecera-panel" aria-labelledby="titulo-panel">
+        <div class="titulo-escritorio">
+            <span class="etiqueta">{% block nombre_rol %}{% endblock %}</span>
+            <h1 id="titulo-panel">{% block titulo_panel %}{% endblock %}</h1>
+            <p>{% block descripcion_panel %}{% endblock %}</p>
+        </div>
+        {% with nombre_sesion=nombre_sesion|default:user.username %}
+        <div class="identidad-panel">
+            <span class="avatar-panel" aria-hidden="true">{{ nombre_sesion|slice:':1'|upper }}</span>
+            <div><span class="leyenda-identidad">Sesión actual</span><strong>{{ nombre_sesion }}</strong><span class="rol-identidad">{{ user.username }}</span><span class="rol-identidad">{{ rol }}</span></div>
+        </div>
+        {% endwith %}
+    </section>
+    {% block asistencia_personal_panel %}{% if rol == 'Cosechero' %}{% include 'pagina/qr_personal_panel.html' %}{% endif %}{% endblock %}
+    </div>
+    {% block resumen_panel %}{% endblock %}
+    <div class="herramientas-panel">
+        <div><h2>Tus funciones</h2><p>Todo lo que necesitas para tu jornada.</p></div>
+        <div class="buscador-panel" hidden>
+            <label for="buscar-funciones">Buscar funciones de este panel</label>
+            <input id="buscar-funciones" type="search" placeholder="Buscar una función…" autocomplete="off" aria-controls="funciones-panel">
+            <p id="resultado-busqueda" role="status" aria-live="polite"></p>
+        </div>
+    </div>
+    <nav class="indice-panel" aria-label="Secciones del panel">
+        {% block indice_panel %}{% endblock %}
+    </nav>
+    <div id="funciones-panel" class="funciones-panel">
+        {% block funciones_panel %}{% endblock %}
+    </div>
+    <p class="sin-resultados" hidden>No hay funciones que coincidan. Prueba con otra palabra.</p>
+    <aside class="nota-panel" aria-label="Alcance del acceso">
+        <strong>Tu acceso</strong>
+        <p>Las opciones y los registros disponibles corresponden a tu rol. Los cosecheros consultan su información personal y los supervisores la de sus trabajadores asignados.</p>
+    </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'cartelera/js/roles.js' %}" defer></script>
+{% endblock %}

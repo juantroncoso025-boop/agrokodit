@@ -1,0 +1,27 @@
+{% extends 'pagina/base.html' %}{% load identificadores %}
+{% block titulo %}Ganancias de la empresa | AgroKODIT{% endblock %}
+{% block contenido %}
+<div class="panel-agro">
+    <a class="volver-panel" href="{% url 'panel' %}">← Mi panel</a>
+    <span class="etiqueta">Administrador</span><h1>Ganancias de la empresa</h1>
+    <p>Todos los importes están expresados en pesos chilenos (CLP). La ganancia neta registrada es ingresos por ventas menos costos, gastos y remuneraciones pagadas registradas.</p>
+    <form method="get" class="formulario-operativo filtros-reporte">{{ filtro.as_p }}<button class="boton" type="submit">Filtrar</button> <a href="{% url 'ganancias_empresa' %}">Este mes</a></form>
+    <div class="acciones-modulo"><a class="boton" href="{% url 'registrar_movimiento' %}">Registrar venta, costo o gasto</a><a class="boton salir" href="{% url 'ganancias' %}">Remuneraciones calculadas</a><a class="boton salir" href="{% url 'precios_frutas' %}">Precios de frutas</a></div>
+    <dl class="resumen-panel">
+        <div><dt>Ingresos por ventas registrados (CLP)</dt><dd>{{ sumas.venta|pesos }}</dd></div>
+        <div><dt>Costos de producción registrados (CLP)</dt><dd>{{ sumas.costo|pesos }}</dd></div>
+        <div><dt>Gastos registrados (CLP)</dt><dd>{{ sumas.gasto|pesos }}</dd></div>
+        <div><dt>Remuneraciones pagadas registradas (CLP)</dt><dd>{{ sumas.remuneracion|pesos }}</dd></div>
+        <div><dt>Ganancia neta registrada (CLP)</dt><dd>{% if ganancia_neta is not None %}{{ ganancia_neta|pesos }}{% else %}Información pendiente{% endif %}</dd></div>
+        <div><dt>Valor estimado de producción (CLP)</dt><dd>{{ valor_estimado|pesos }}</dd></div>
+        <div><dt>Cosechas sin precio de producción</dt><dd>{{ sin_precio }}</dd></div>
+        <div><dt>Pago laboral calculado (CLP)</dt><dd>{{ pago_laboral_calculado|pesos }}</dd></div>
+        <div><dt>Cosechas sin tarifa laboral</dt><dd>{{ sin_tarifa }}</dd></div>
+    </dl>
+    <p>El valor estimado usa kilos × precio histórico de cada cosecha y no se suma a las ventas. Los pagos laborales calculados no se descuentan automáticamente: registra su pago efectivo una sola vez como remuneración.</p>
+    <p>Si faltan ventas o egresos registrados se muestra «Información pendiente». Los resultados incluyen solo movimientos registrados; los costos generales sin variedad, huerto o cuartel se muestran sin asignar y no se distribuyen automáticamente. Los precios o tarifas pendientes no se suponen iguales a cero.</p>
+    {% for grupo in agrupaciones %}<h2>{{ grupo.titulo }}</h2><div class="tabla-gestion" tabindex="0" role="region" aria-label="Ganancias {{ grupo.titulo|lower }}"><table><thead><tr><th scope="col">Grupo</th><th scope="col">Ventas (CLP)</th><th scope="col">Costos y gastos (CLP)</th><th scope="col">Ganancia neta registrada (CLP)</th></tr></thead><tbody>{% for fila in grupo.filas %}<tr><td>{{ fila.etiqueta }}</td><td>{{ fila.ventas|pesos }}</td><td>{{ fila.egresos|pesos }}</td><td>{% if fila.neta is not None %}{{ fila.neta|pesos }}{% else %}Información pendiente{% endif %}</td></tr>{% empty %}<tr><td colspan="4">Información pendiente</td></tr>{% endfor %}</tbody></table></div>{% endfor %}
+    <h2>Movimientos registrados</h2><div class="tabla-gestion" tabindex="0" role="region" aria-label="Movimientos financieros"><table><thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Concepto</th><th scope="col">Monto (CLP)</th><th scope="col">Variedad</th><th scope="col">Predio / huerto / cuartel</th><th scope="col">Responsable</th></tr></thead><tbody>{% for r in pagina %}<tr><td>{{ r.fecha|date:'d/m/Y' }}</td><td>{{ r.get_tipo_display }}</td><td>{{ r.concepto }}</td><td>{{ r.monto|pesos }}</td><td>{{ r.variedad|default:'General / sin asignar' }}</td><td>{{ r.predio }} / {{ r.huerto }} / {{ r.cuartel }}</td><td>{{ r.responsable.get_full_name|default:r.responsable.username }}</td></tr>{% empty %}<tr><td colspan="7">No hay movimientos para estos filtros.</td></tr>{% endfor %}</tbody></table></div>
+    {% if pagina.has_other_pages %}<nav class="indice-panel" aria-label="Páginas de movimientos">{% if pagina.has_previous %}<a href="?{{ parametros }}&amp;page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}<span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>{% if pagina.has_next %}<a href="?{{ parametros }}&amp;page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}</nav>{% endif %}
+</div>
+{% endblock %}

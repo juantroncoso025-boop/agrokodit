@@ -1,0 +1,21 @@
+.offline-app { max-width: 1400px; margin-inline: auto; }
+.offline-app > h1 { max-width: 22ch; }
+.offline-app .offline-controles { gap: 12px; margin-block: 20px; }
+.offline-app .estado-offline { padding: 14px 18px; border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.offline-app .ayuda-offline { font-size: .86rem; }
+.offline-app .offline-busqueda { margin-block: 16px; }
+.offline-app .indice-panel { gap: 10px; margin-block: 28px; }
+.offline-app .indice-panel [aria-current='page'] { background: var(--soft); border-color: var(--accent); }
+.offline-app #error-formulario-offline { color: var(--ink); white-space: pre-line; }
+.offline-app #pendientes-offline { margin-top: 32px; }
+.offline-app #lista-pendientes { display: grid; gap: 14px; padding: 0; list-style: none; }
+.offline-app #lista-pendientes li { padding: 18px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); overflow-wrap: anywhere; }
+.offline-app #lista-pendientes p { margin: 8px 0; white-space: pre-line; }
+.offline-app .estado-pendiente { font-weight: 700; color: var(--accent); }
+.offline-app .ayuda-instalacion { margin-top: 36px; padding: 20px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.offline-app .ayuda-instalacion summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+.offline-app .ayuda-instalacion li { margin-bottom: 12px; }
+@media (max-width: 600px) {
+    .offline-app .offline-controles { align-items: stretch; flex-direction: column; }
+    .offline-app .offline-controles .boton { width: 100%; }
+}

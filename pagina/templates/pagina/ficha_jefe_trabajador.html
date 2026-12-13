@@ -1,0 +1,12 @@
+{% extends 'pagina/panel_rol.html' %}
+{% block nombre_rol %}Jefe de cuadrilla{% endblock %}
+{% block titulo_panel %}Ficha operativa{% endblock %}
+{% block descripcion_panel %}Consulta de solo lectura para una persona de tu cuadrilla autorizada.{% endblock %}
+{% block volver_panel %}<a class="volver-panel" href="{% url 'jefe_mi_cuadrilla' %}?fecha={{ fecha }}">← Volver a Mi cuadrilla</a>{% endblock %}
+{% block funciones_panel %}
+<section class="modulo-panel tarjeta-modulo"><h2>{{ trabajador.nombre_completo }}</h2>
+<dl class="resumen-panel"><div><dt>RUT</dt><dd>{{ trabajador.rut }}</dd></div><div><dt>Rol laboral</dt><dd>{{ trabajador.get_rol_laboral_display|default:'Sin rol laboral' }}</dd></div><div><dt>Huerto</dt><dd>{{ trabajador.huerto|default:'Sin huerto' }}</dd></div><div><dt>Cuadrilla</dt><dd>{{ trabajador.cuadrilla.nombre }}</dd></div><div><dt>Planillera</dt><dd>{{ planillera_nombre }}</dd></div><div><dt>Estado laboral</dt><dd>{% if trabajador.activo %}Activo{% else %}Inactivo{% endif %}</dd></div></dl>
+<h3>Asistencia del {{ fecha }}</h3>{% if not evidencia %}<p>Sin evidencia suficiente de asignación histórica; no se muestra asistencia ni producción.</p>{% elif asistencia %}<p>{{ asistencia|capfirst }}</p>{% else %}<p>Sin registro de asistencia.</p>{% endif %}
+<h3>Producción atribuible del día</h3>{% if evidencia %}<dl class="resumen-panel"><div><dt>Kilos</dt><dd>{{ produccion.kilos }}</dd></div><div><dt>Bines</dt><dd>{{ produccion.bines }}</dd></div><div><dt>Capachos</dt><dd>{{ produccion.capachos }}</dd></div></dl><p><a class="boton" href="{% url 'jefe_produccion_trabajador' trabajador.pk %}?fecha={{ fecha }}">Ver evolución de producción</a> <a class="boton" href="{% url 'jefe_tareas' %}?trabajador={{ trabajador.pk }}">Ver tareas</a> <a class="boton" href="{% url 'jefe_incidencias' %}?trabajador={{ trabajador.pk }}">Ver incidencias</a></p>{% else %}<p>Sin evidencia suficiente para atribuir producción.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'pagina/base.html' %}{% load static %}
+{% block titulo %}Ficha del trabajador | AgroKODIT{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'cartelera/css/asistencia-qr.css' %}">{% endblock %}
+{% block contenido %}
+<div class="panel-agro ficha-qr">
+    <a class="volver-panel" href="{% url 'panel' %}">← Mi panel</a>
+    <span class="etiqueta">Ficha del trabajador</span>
+    <h1>{{ trabajador.nombre_completo }}</h1>
+    <p>{{ trabajador.get_rol_laboral_display|default:'Sin rol laboral asignado' }} · {% if trabajador.activo %}Activo{% else %}Inactivo{% endif %}</p>
+    <section aria-labelledby="titulo-informacion-laboral"><h2 id="titulo-informacion-laboral">Información laboral</h2><dl class="resumen-panel"><div><dt>Fecha de ingreso</dt><dd>{{ trabajador.fecha_ingreso|date:'d/m/Y' }}</dd></div><div><dt>Supervisor asignado</dt><dd>{{ trabajador.supervisor.get_full_name|default:'Sin asignar' }}</dd></div></dl></section>
+    <section class="tarjeta-qr" aria-labelledby="titulo-qr">
+        <h2 id="titulo-qr">Código QR de asistencia y cosechas</h2>
+        {% if trabajador.qr_activo and trabajador.activo %}
+        <img class="imagen-qr" src="{% url 'imagen_qr_trabajador' trabajador.pk %}" alt="Código QR de asistencia y cosechas del trabajador" width="320" height="320">
+        <p>Presenta este código al encargado para registrar tu asistencia o cosecha después de verificar tu identidad.</p>
+        <div class="acciones-modulo acciones-qr"><a class="boton" href="{% url 'imagen_qr_trabajador' trabajador.pk %}" download="qr-cosechador.svg">Descargar QR</a><button class="boton" type="button" id="imprimir-qr">Imprimir QR</button></div>
+        {% else %}<p>Este código está revocado o el trabajador está inactivo.</p>{% endif %}
+    </section>
+    {% if gestiona_qr %}
+    <div class="acciones-modulo acciones-qr">
+        <a class="boton" href="{% url 'editar_modulo' 'trabajadores' trabajador.pk %}">Editar trabajador</a>
+        <form method="post" action="{% url 'cambiar_qr_trabajador' trabajador.pk %}">{% csrf_token %}<input type="hidden" name="accion" value="renovar"><button class="boton salir" type="submit">Generar nuevo QR</button></form>
+        {% if trabajador.qr_activo %}<form method="post" action="{% url 'cambiar_qr_trabajador' trabajador.pk %}">{% csrf_token %}<input type="hidden" name="accion" value="revocar"><button class="boton salir" type="submit">Revocar QR</button></form>{% endif %}
+    </div>
+    <p class="ayuda-qr">Al generar uno nuevo, el código anterior deja de funcionar inmediatamente.</p>
+    {% endif %}
+    {% if rol == 'Recursos Humanos' or rol == 'Administrador' %}<p class="acciones-modulo"><a class="boton" href="{% url 'rrhh_historial_trabajador' trabajador.pk %}">Ver historial laboral</a></p>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'cartelera/js/qr-personal.js' %}" defer></script>{% endblock %}

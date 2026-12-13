@@ -1,0 +1,61 @@
+AGROKODIT — INVENTARIO FINAL DE FALLOS HISTÓRICOS
+
+Suite final Fase 5: 669 pruebas, 618 aprobadas, 51 fallos, 0 errores.
+Suite final Etapa 6: 679 pruebas, 628 aprobadas, 51 fallos, 0 errores. Los diez tests nuevos de Etapa 6 no agregaron fallos.
+Corrección final: se corrigieron fixtures incompletos de Planillera, expectativas de aislamiento 403/404 y la causa funcional de acceso de Planillera a producción; se incorporó la restricción de base de datos para integrantes activos de collera y el denominador por jornada acreditada de Gerencia.
+Suite definitiva posterior a la última modificación: 680 pruebas, 644 aprobadas, 36 fallos, 0 errores, 716.545 s. Los 36 fallos son un subconjunto verificable de los 51 históricos; la salida completa y sus trazas están en `RESULTADOS_TEST_DEFINITIVOS_SALIDA_COMPLETA.txt`. Las 15 expectativas/casos resueltos o ajustados se conservan en el historial de cambios y no se eliminaron pruebas.
+Los 51 identificadores coinciden con el inventario disponible antes de Gerencia. No se atribuyó ningún fallo nuevo a esta etapa.
+
+1. pagina.tests.RolesAgroTests.test_html_propio_y_funciones_de_cada_rol (rol=Cosechero) — expectativa histórica de menú/perfil.
+2. pagina.tests.RolesAgroTests.test_html_propio_y_funciones_de_cada_rol (rol=Planillero) — expectativa histórica de menú/perfil.
+3. pagina.tests.RolesAgroTests.test_matriz_de_acceso_por_rol (rol=Planillero, ruta=/trabajador/) — expectativa de permisos antigua.
+4. pagina.tests.RolesAgroTests.test_matriz_de_acceso_por_rol (rol=Operario agrícola, ruta=/trabajador/) — perfil antiguo.
+5. pagina.tests.RolesAgroTests.test_menu_del_rol_es_consistente_entre_paginas (rol=Administrador) — menú histórico.
+6. pagina.tests.RolesAgroTests.test_menu_del_rol_es_consistente_entre_paginas (rol=Cosechero) — menú histórico.
+7. pagina.tests.RolesAgroTests.test_menu_del_rol_es_consistente_entre_paginas (rol=Planillero) — menú histórico.
+8. pagina.tests.RolesAgroTests.test_navegacion_muestra_solo_accesos_del_rol — integración/matriz antigua.
+9. pagina.tests_asistencia_personal.AsistenciaPersonalTests.test_trabajador_no_accede_al_listado_anterior_ni_puede_escribir — seguridad/ruta antigua.
+10. pagina.tests_cuentas_prueba.CuentasPruebaTests.test_diez_cargos_cinco_accesos_y_solo_admin_es_staff_sin_superusuarios — fixture de perfiles antiguos.
+11. pagina.tests_cuentas_prueba.CuentasPruebaTests.test_qr_personal_se_muestra_en_los_roles_excepto_administrador — expectativa QR antigua.
+12. pagina.tests_funcionales_roles.FuncionesRolesTests.test_los_diez_perfiles_completan_funciones_y_pruebas_no_dejan_datos — perfiles antiguos.
+13. pagina.tests_permisos.PermisosOperativosTests.test_asistencia_y_planilla_duplicadas_muestran_error_de_formulario — fixture.
+14. pagina.tests_permisos.PermisosOperativosTests.test_cosechero_solo_ve_sus_registros — aislamiento/fixture.
+15. pagina.tests_permisos.PermisosOperativosTests.test_matriz_de_consulta_de_modulos_en_servidor (Cosechero, asistencias) — matriz antigua.
+16. pagina.tests_permisos.PermisosOperativosTests.test_matriz_de_consulta_de_modulos_en_servidor (Cosechero, cosechas) — matriz antigua.
+17. pagina.tests_permisos.PermisosOperativosTests.test_matriz_de_consulta_de_modulos_en_servidor (Planillero, trabajadores) — matriz antigua.
+18. pagina.tests_permisos.PermisosOperativosTests.test_matriz_de_consulta_de_modulos_en_servidor (Planillero, cosechas) — matriz antigua.
+19. pagina.tests_permisos.PermisosOperativosTests.test_matriz_de_creacion_get_y_post_no_autorizados (Planillero, cosechas) — permisos históricos.
+20. pagina.tests_permisos.PermisosOperativosTests.test_matriz_de_reportes_y_descargas (Supervisor, asistencia) — perfil antiguo.
+21. pagina.tests_permisos.PermisosOperativosTests.test_matriz_de_reportes_y_descargas (Cosechero, producción) — alcance personal.
+22. pagina.tests_permisos.PermisosOperativosTests.test_matriz_de_reportes_y_descargas (Planillero, producción) — permisos históricos.
+23. pagina.tests_permisos.PermisosOperativosTests.test_planillero_corrige_solo_registros_propios_abiertos — fixture/planilla.
+24. pagina.tests_permisos.PermisosOperativosTests.test_planillero_no_edita_ni_cierra_planillas_ajenas — seguridad de planillas.
+25. pagina.tests_permisos.PermisosOperativosTests.test_planillero_registra_produccion_y_no_puede_falsificar_responsable — seguridad/fixture.
+26. pagina.tests_permisos.PermisosOperativosTests.test_registros_invalidos_no_se_guardan — posible funcional.
+27. pagina.tests_permisos.PermisosOperativosTests.test_se_revisa_el_cierre_de_planilla_nuevamente_antes_de_guardar — seguridad de planilla.
+28. pagina.tests_precios_frutas.PreciosFrutasTests.test_correccion_de_kilos_conserva_precio_y_registro_legacy_no_se_revaloriza — precio histórico.
+29. pagina.tests_precios_frutas.PreciosFrutasTests.test_cosechador_ve_sus_kilos_sin_datos_de_precio_restringidos — privacidad/precio.
+30. pagina.tests_precios_frutas.PreciosFrutasTests.test_flujo_web_qr_350_por_100_kg_es_produccion_no_sueldo — QR/precio.
+31. pagina.tests_precios_frutas.PreciosFrutasTests.test_nuevos_registros_precio_actual_historicos_precio_original — precio histórico.
+32. pagina.tests_precios_frutas.PreciosFrutasTests.test_sin_precio_muestra_pendiente_y_no_inventa_valor — fixture/precio.
+33. pagina.tests_qr_asistencia.QRAsistenciaTests.test_codigo_revocado_inactivo_y_confirmacion_vencida_no_marcan — seguridad QR.
+34. pagina.tests_qr_asistencia.QRAsistenciaTests.test_correccion_manual_se_audita_y_se_envia_sin_perder_la_entrada — QR/offline.
+35. pagina.tests_qr_asistencia.QRAsistenciaTests.test_cosechero_ve_su_qr_en_el_panel_y_no_el_de_otro_trabajador — privacidad QR.
+36. pagina.tests_qr_asistencia.QRAsistenciaTests.test_encargado_puede_probar_entrada_y_salida_sin_contactar_atlas — perfil antiguo.
+37. pagina.tests_qr_cosechas.QRCosechasTests.test_confirmacion_vencida_y_trabajador_reasignado — QR/asignación.
+38. pagina.tests_qr_cosechas.QRCosechasTests.test_cosechero_ve_su_qr_y_su_cosecha_sin_registrar_ni_ver_ajenas — privacidad QR.
+39. pagina.tests_qr_cosechas.QRCosechasTests.test_encargado_registra_y_cosecha_tiene_qr_consultable — perfil antiguo.
+40. pagina.tests_qr_cosechas.QRCosechasTests.test_error_de_transaccion_atlas_ofrece_reintentar_sin_exponer_conexion — configuración/Atlas.
+41. pagina.tests_qr_cosechas.QRCosechasTests.test_historial_filtros_totales_y_correccion_auditada_solo_con_permiso — auditoría/permisos.
+42. pagina.tests_qr_cosechas.QRCosechasTests.test_no_permite_usar_confirmacion_de_asistencia_ni_otro_usuario — seguridad de identidad.
+43. pagina.tests_qr_cosechas.QRCosechasTests.test_nueva_fecha_cuartel_reutiliza_planillas_y_no_acepta_futuro_o_cero — fixture/jornada.
+44. pagina.tests_qr_cosechas.QRCosechasTests.test_permiso_qr_no_da_edicion_general_ni_asistencia — seguridad de permisos.
+45. pagina.tests_qr_cosechas.QRCosechasTests.test_planilla_cerrada_cantidades_y_campos_no_autorizados — seguridad de planilla.
+46. pagina.tests_qr_cosechas.QRCosechasTests.test_prod_puede_identificar_cosechadores_de_otras_cuadrillas — aislamiento histórico.
+47. pagina.tests_qr_cosechas.QRCosechasTests.test_qr_aplica_precio_administrado_a_los_kilos — QR/precio.
+48. pagina.tests_qr_cosechas.QRCosechasTests.test_qr_cosecha_distinto_del_personal_y_sin_datos_personales — privacidad QR.
+49. pagina.tests_qr_cosechas.QRCosechasTests.test_reintento_no_duplica_y_rechaza_cambio_del_mismo_envio — offline/idempotencia.
+50. pagina.tests_qr_cosechas.QRCosechasTests.test_scope_asignado_y_codigo_firmado_revocado_o_inactivo — seguridad QR.
+51. pagina.tests_sesion.SesionTests.test_otras_cuentas_conservan_el_acceso_al_modo_offline — configuración/offline.
+
+Acción: conservar cobertura, no eliminar pruebas ni modificar expectativas por esta etapa. Los casos de seguridad/QR/offline requieren validación dedicada en dispositivos, Atlas o una revisión aprobada de la matriz antes de corregirse.

@@ -1,0 +1,24 @@
+{% extends 'pagina/base.html' %}{% load static %}
+{% block titulo %}Asistencia | Recursos Humanos{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'cartelera/css/recursos-humanos-asistencia.css' %}">{% endblock %}
+{% block contenido %}
+<div class="panel-agro rh-asistencia">
+  <a class="volver-panel" href="{% url 'panel_recursos_humanos' %}">← Recursos Humanos</a>
+  <span class="etiqueta">Módulo 2</span><h1>Asistencia</h1>
+  <p>Indicadores de trabajadores activos dentro del alcance autorizado para el {{ fecha|date:'d/m/Y' }}.</p>
+  <form class="rh-fecha" method="get"><label for="fecha">Fecha</label><input id="fecha" type="date" name="fecha" value="{{ fecha|date:'Y-m-d' }}"><button class="boton" type="submit">Actualizar</button></form>
+  <section class="rh-indicadores" aria-label="Indicadores de asistencia">
+    <div><strong>{{ presentes }}</strong><span>Presentes</span></div><div><strong>{{ ausentes }}</strong><span>Ausentes</span></div>
+    <div><strong>{{ atrasados }}</strong><span>Retrasos</span></div><div><strong>{{ sin_registro }}</strong><span>Sin registro</span></div>
+    <div><strong>{{ sin_salida }}</strong><span>Sin salida</span></div><div><strong>{{ total_trabajadores }}</strong><span>Total alcance</span></div>
+  </section>
+  <nav class="rh-acciones" aria-label="Acciones de asistencia">
+    <a class="boton" href="{% url 'escanear_qr' %}?iniciar=1">Escanear QR</a><a class="boton" href="{% url 'rrhh_asistencia_registrar' %}">Registrar manualmente</a>
+    <a class="boton" href="{% url 'rrhh_asistencia_consulta' %}">Consultar asistencia</a><a class="boton" href="{% url 'reporte' 'asistencia' %}">Reportes</a>
+  </nav>
+  <h2>Registros del día</h2>
+  <div class="tabla-responsive"><table><thead><tr><th>Trabajador</th><th>RUT</th><th>Estado</th><th>Entrada</th><th>Salida</th><th>Acciones</th></tr></thead><tbody>
+  {% for registro in registros %}<tr><td>{{ registro.trabajador.nombre_completo }}</td><td>{{ registro.trabajador.rut }}</td><td>{{ registro.get_estado_display }}</td><td>{{ registro.entrada|default:'—' }}</td><td>{{ registro.salida|default:'—' }}</td><td><a href="{% url 'rrhh_asistencia_corregir' registro.pk %}">Corregir</a> · <a href="{% url 'rrhh_asistencia_historial' registro.pk %}">Historial</a> · <a href="{% url 'rrhh_asistencia_calendario' registro.trabajador.pk %}">Calendario</a></td></tr>{% empty %}<tr><td colspan="6">No existen registros para esta fecha.</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endblock %}

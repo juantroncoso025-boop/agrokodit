@@ -1,0 +1,17 @@
+{% extends 'pagina/base.html' %}
+{% block titulo %}Recepción de producto | AgroKODIT{% endblock %}
+{% block contenido %}
+<div class="panel-agro">
+    <a class="volver-panel" href="{% url 'panel' %}">← Mi panel</a>
+    <span class="etiqueta">Bodega</span><h1>Recepción de producto</h1>
+    <p>Selecciona la cosecha de origen y los kilos entregados. La recepción conserva al cosechador, la variedad y la ubicación de esa cosecha. La fecha, hora y persona que recibe se registran automáticamente.</p>
+    <dl class="resumen-panel"><div><dt>Kilos recibidos vinculados a cosechas</dt><dd>{{ total_recibido }}</dd></div></dl>
+    <form method="post" class="formulario-operativo">{% csrf_token %}{{ formulario.as_p }}<button class="boton" type="submit">Registrar recepción de producto</button></form>
+    <p><a href="{% url 'bodega' %}">Consultar bodega y recepciones anteriores sin cosecha vinculada</a></p>
+    <div class="tabla-gestion" tabindex="0" role="region" aria-label="Recepciones de producto"><table>
+        <thead><tr><th scope="col">Fecha y hora</th><th scope="col">Cosechador</th><th scope="col">Variedad / producto</th><th scope="col">Predio</th><th scope="col">Huerto</th><th scope="col">Cuartel</th><th scope="col">Kilos</th><th scope="col">Calidad</th><th scope="col">Estado</th><th scope="col">Recibido por</th><th scope="col">Observaciones</th></tr></thead>
+        <tbody>{% for r in pagina %}<tr><td>{{ r.fecha|date:'d/m/Y H:i:s' }}</td><td>{{ r.trabajador.nombre_completo }}</td><td>{{ r.producto }}</td><td>{{ r.predio|default:'Sin informar' }}</td><td>{{ r.huerto|default:'Sin informar' }}</td><td>{{ r.cuartel }}</td><td>{{ r.kilos }}</td><td>{{ r.get_calidad_display }}</td><td>{{ r.get_estado_display }}</td><td>{{ r.responsable.get_full_name|default:r.responsable.username }}</td><td>{{ r.observaciones }}</td></tr>{% empty %}<tr><td colspan="11">No hay recepciones vinculadas a cosechas.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% if pagina.has_other_pages %}<nav class="indice-panel" aria-label="Páginas de recepciones">{% if pagina.has_previous %}<a href="?page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}<span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>{% if pagina.has_next %}<a href="?page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}</nav>{% endif %}
+</div>
+{% endblock %}

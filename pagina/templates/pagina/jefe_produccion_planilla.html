@@ -1,0 +1,9 @@
+{% extends 'pagina/panel_rol.html' %}
+{% block nombre_rol %}Jefe de cuadrilla{% endblock %}
+{% block titulo_panel %}Detalle operativo de planilla{% endblock %}
+{% block descripcion_panel %}Solo se muestran filas y totales atribuibles a tus cuadrillas autorizadas.{% endblock %}
+{% block volver_panel %}<a class="volver-panel" href="{% url 'jefe_produccion' %}?desde={{ inicio|date:'Y-m-d' }}&amp;hasta={{ fin|date:'Y-m-d' }}">← Volver a producción</a>{% endblock %}
+{% block funciones_panel %}
+<section class="modulo-panel tarjeta-modulo"><h2>{{ planilla.fecha|date:'d/m/Y' }} · {{ planilla.cuartel }}</h2><p>Estado: {% if planilla.cerrada %}Cerrada{% else %}Activa{% endif %}. Esta vista excluye trabajadores, entregas y cantidades de otras cuadrillas. No existe total global disponible para este rol.</p><dl class="resumen-panel metricas-panel"><div><dt>Capachos atribuibles</dt><dd>{{ resumen.total_capachos }}</dd></div><div><dt>Kilos atribuibles</dt><dd>{{ resumen.total_kilos }}</dd></div><div><dt>Bines atribuibles</dt><dd>{{ resumen.total_bines }}</dd></div></dl></section>
+<section class="modulo-panel tabla-gestion"><h2>Filas autorizadas</h2><table><thead><tr><th>Trabajador</th><th>Cuadrilla</th><th>Fecha</th><th>Capachos</th><th>Kilos</th><th>Bines</th></tr></thead><tbody>{% for fila in filas %}<tr><td>{{ fila.trabajador.nombre_completo }}</td><td>{{ fila.trabajador.cuadrilla.nombre }}</td><td>{{ fila.fecha|date:'d/m/Y' }}</td><td>{{ fila.capachos }}</td><td>{{ fila.kilos }}</td><td>{{ fila.bines }}</td></tr>{% empty %}<tr><td colspan="6">Kilos o bines sin atribución suficiente para esta consulta.</td></tr>{% endfor %}</tbody></table></section>
+{% endblock %}

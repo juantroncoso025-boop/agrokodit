@@ -1,0 +1,77 @@
+{% extends 'pagina/base.html' %}
+{% load identificadores static %}
+{% block titulo %}Historial de cosechas | AgroKODIT{% endblock %}
+{% block contenido %}
+<div class="panel-agro">
+    <a class="volver-panel" href="{% url 'panel' %}">← Mi panel</a>
+    <span class="etiqueta">Producción</span><h1>Historial de cosechas</h1>
+    <dl class="resumen-panel"><div><dt>Total de kilos</dt><dd>{{ total_kilos }}</dd></div><div><dt>Cosechadores con producción</dt><dd>{{ por_trabajador|length }}</dd></div><div><dt>Registros</dt><dd>{{ pagina.paginator.count }}</dd></div></dl>
+    {% if consulta_precios %}<dl class="resumen-panel"><div><dt>Valor de producción registrado (CLP)</dt><dd>{{ total_valor_produccion|pesos }}</dd></div><div><dt>Registros sin precio de producción</dt><dd>{{ precios_pendientes }}</dd></div></dl><p>El total suma los valores de producción con precio registrado. No corresponde al sueldo de los cosechadores. Los registros sin precio se mantienen pendientes.</p>{% endif %}
+    {% if escanea_cosechas_qr %}<p><a class="boton" href="{% url 'escanear_cosecha_qr' %}?iniciar=1">Escanear QR de cosecha</a></p>{% endif %}
+    {% if rol == 'Planillero' %}<p><a class="boton" href="{% url 'escanear_capachos' %}?iniciar=1">Escanear QR del cosechero</a></p>{% endif %}
+    {% if rol == 'Cosechero' %}
+    <section class="capachos-produccion" data-capachos-url="{{ capachos_resumen_url }}" aria-labelledby="titulo-capachos-produccion">
+        <h2 id="titulo-capachos-produccion">Capachos de manzana</h2>
+        <dl class="resumen-panel"><div><dt>Total del d&iacute;a</dt><dd data-capachos-hoy>{{ capachos_hoy }}</dd></div><div><dt>Total de ayer</dt><dd data-capachos-ayer>{{ capachos_ayer }}</dd></div><div><dt>Total acumulado</dt><dd data-capachos-total>{{ capachos_total }}</dd></div></dl>
+        <div class="tabla-gestion" tabindex="0" role="region" aria-label="Historial de entregas de capachos"><table><thead><tr><th>Fecha</th><th>Hora</th><th>Capachos</th></tr></thead><tbody data-capachos-filas>
+            {% for entrega in capachos_historial %}<tr><td>{{ entrega.registrada_en|date:'d/m/Y' }}</td><td>{{ entrega.registrada_en|date:'H:i:s' }}</td><td>{{ entrega.cantidad }}</td></tr>{% empty %}<tr><td colspan="3">No hay entregas de capachos para estos filtros.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </section>
+    {% endif %}
+    {% if rol == 'Cosechero' %}
+    <section class="produccion-personal" data-produccion-url="{% url 'resumen_produccion_personal' %}" aria-labelledby="titulo-cajas-produccion">
+        <h2 id="titulo-cajas-produccion">Mi producción de cajas</h2>
+        <p>Estas son las entregas que la planillera ha registrado a tu nombre.</p>
+        <dl class="resumen-panel tarjetas-produccion"><div><dt>Cajas de hoy</dt><dd data-produccion-hoy>{{ cajas_hoy }}</dd></div><div><dt>Cajas de ayer</dt><dd data-produccion-ayer>{{ cajas_ayer }}</dd></div><div><dt>Total acumulado</dt><dd data-produccion-total>{{ cajas_acumuladas }}</dd></div><div><dt>Kilos de hoy</dt><dd data-produccion-kilos-hoy>{{ kilos_hoy }}</dd></div><div><dt>Kilos de ayer</dt><dd data-produccion-kilos-ayer>{{ kilos_ayer }}</dd></div><div><dt>Kilos acumulados</dt><dd data-produccion-kilos-total>{{ kilos_acumulados }}</dd></div><div><dt>Bines de hoy</dt><dd data-produccion-bins-hoy>{{ bins_hoy }}</dd></div><div><dt>Bines de ayer</dt><dd data-produccion-bins-ayer>{{ bins_ayer }}</dd></div><div><dt>Bines acumulados</dt><dd data-produccion-bins-total>{{ bins_acumulados }}</dd></div></dl>
+        <form method="get" class="formulario-operativo filtros-produccion-personal">
+            <label for="periodo-produccion">Consultar producción</label>
+            <select id="periodo-produccion" name="periodo">
+                <option value="hoy" {% if periodo_personal == 'hoy' %}selected{% endif %}>Hoy</option>
+                <option value="ayer" {% if periodo_personal == 'ayer' %}selected{% endif %}>Ayer</option>
+                <option value="7dias" {% if periodo_personal == '7dias' %}selected{% endif %}>Últimos 7 días</option>
+                <option value="mes" {% if periodo_personal == 'mes' %}selected{% endif %}>Este mes</option>
+                <option value="fecha" {% if periodo_personal == 'fecha' %}selected{% endif %}>Seleccionar una fecha</option>
+                <option value="todo" {% if periodo_personal == 'todo' %}selected{% endif %}>Todo el historial</option>
+            </select>
+            <label for="fecha-produccion">Fecha específica</label>
+            <input id="fecha-produccion" name="fecha" type="date" value="{{ fecha_personal }}">
+            <button class="boton" type="submit">Consultar</button>
+        </form>
+        <div class="produccion-dias" data-produccion-dias>
+            {% for dia in produccion_personal_dias %}
+            <article class="dia-produccion">
+                <div class="dia-produccion-cabecera"><h3>{{ dia.fecha|date:'d/m/Y' }}</h3><strong>{{ dia.cajas }} cajas</strong></div>
+                <ul>{% for entrega in dia.entregas %}<li><time>{{ entrega.hora }}</time><span>{{ entrega.cajas }} cajas</span></li>{% endfor %}</ul>
+            </article>
+            {% empty %}<p class="sin-produccion-personal">No tienes producción registrada para esta fecha</p>{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    {% include 'pagina/resumen_produccion.html' %}
+    <h2>Kilos cosechados por día</h2>
+    <div class="tabla-gestion" tabindex="0" role="region" aria-label="Kilos por día"><table>
+        <thead><tr><th scope="col">Fecha</th><th scope="col">Kilos</th><th scope="col">Registros</th></tr></thead>
+        <tbody>{% for dia in por_dia %}<tr><td>{{ dia.fecha|date:'d/m/Y' }}</td><td>{{ dia.kilos }}</td><td>{{ dia.registros }}</td></tr>{% empty %}<tr><td colspan="3">No hay cosechas para estos filtros.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <h2>Cosechadores con producción</h2>
+    <div class="tabla-gestion" tabindex="0" role="region" aria-label="Producción por trabajador"><table>
+        <thead><tr><th scope="col">Cosechador</th><th scope="col">Kilos</th><th scope="col">Registros</th></tr></thead>
+        <tbody>{% for grupo in por_trabajador %}<tr><td>{{ grupo.trabajador.nombre_completo }}</td><td>{{ grupo.kilos }}</td><td>{{ grupo.registros }}</td></tr>{% empty %}<tr><td colspan="3">No hay producción registrada.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <h2>Producción por cuadrilla</h2>
+    <p>Las cuadrillas se agrupan según el responsable actualmente asignado a cada trabajador.</p>
+    <div class="tabla-gestion" tabindex="0" role="region" aria-label="Producción por cuadrilla"><table><thead><tr><th scope="col">Responsable de cuadrilla</th><th scope="col">Kilos</th><th scope="col">Trabajadores</th><th scope="col">Registros</th></tr></thead><tbody>{% for cuadrilla in por_cuadrilla %}<tr><td>{% if cuadrilla.responsable %}{{ cuadrilla.responsable.get_full_name|default:cuadrilla.responsable.username }}{% else %}Sin cuadrilla asignada{% endif %}</td><td>{{ cuadrilla.kilos }}</td><td>{{ cuadrilla.trabajadores|length }}</td><td>{{ cuadrilla.registros }}</td></tr>{% empty %}<tr><td colspan="4">No hay producción registrada.</td></tr>{% endfor %}</tbody></table></div>
+    <h2>Registros de cosecha</h2>
+    <div class="tabla-gestion" tabindex="0" role="region" aria-label="Detalle de cosechas"><table>
+        <thead><tr><th scope="col">Fecha</th><th scope="col">Hora de registro</th><th scope="col">Cosechador</th><th scope="col">Predio</th><th scope="col">Huerto</th><th scope="col">Cuartel</th><th scope="col">Variedad / producto</th><th scope="col">Kilos</th>{% if consulta_precios %}<th scope="col">Precio usado (CLP/kg)</th><th scope="col">Valor de producción (CLP)</th>{% endif %}<th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+        <tbody>{% for fila in filas %}{% with cosecha=fila.cosecha %}<tr>
+            <td>{{ cosecha.planilla.fecha|date:'d/m/Y' }}</td><td>{{ cosecha.registrada_en|date:'H:i:s'|default:'Sin hora original' }}</td><td>{{ cosecha.trabajador.nombre_completo }}</td>
+            <td>{{ cosecha.predio|default:'Sin informar' }}</td><td>{{ cosecha.huerto|default:'Sin informar' }}</td><td>{{ cosecha.planilla.cuartel }}</td><td>{{ cosecha.fruta|default:'Sin informar' }}</td><td>{{ cosecha.kilos }}</td>
+            {% if consulta_precios %}<td>{% if cosecha.precio_kilo_produccion is not None %}{{ cosecha.precio_kilo_produccion|pesos }}{% else %}Precio pendiente de configuración{% endif %}</td><td>{% if cosecha.valor_produccion is not None %}{{ cosecha.valor_produccion|pesos }}{% else %}Precio pendiente de configuración{% endif %}</td>{% endif %}<td>{{ cosecha.get_estado_display }}</td>
+            <td><a href="{% url 'ficha_cosecha' cosecha.pk %}">Ver registro e historial</a>{% if fila.editar %} · <a href="{{ fila.editar }}">Corregir</a>{% endif %}</td>
+        </tr>{% endwith %}{% empty %}<tr><td colspan="{% if consulta_precios %}12{% else %}10{% endif %}">No hay registros de cosecha.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% if pagina.has_other_pages %}<nav class="indice-panel" aria-label="Páginas de cosechas">{% if pagina.has_previous %}<a href="?{{ parametros }}&amp;page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}<span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>{% if pagina.has_next %}<a href="?{{ parametros }}&amp;page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}</nav>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% if rol == 'Cosechero' %}<script src="{% static 'cartelera/js/capachos-produccion.js' %}" defer></script><script src="{% static 'cartelera/js/produccion-personal.js' %}" defer></script>{% endif %}{% endblock %}

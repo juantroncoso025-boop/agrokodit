@@ -1,0 +1,113 @@
+{% extends 'pagina/base.html' %}
+{% load static %}
+{% block titulo %}Trabajo sin conexión | AgroKODIT{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'cartelera/css/offline.css' %}">{% endblock %}
+{% block atributos_body %} data-aplicacion-offline{% endblock %}
+{% block contenido %}
+<div class="panel-agro offline-app" data-descargar="{% url 'descargar_offline' %}" data-sincronizar="{% url 'sincronizar_offline' %}">
+    <span class="etiqueta">AgroKODIT en tu celular</span>
+    <h1>Trabajo sin conexión</h1>
+    <p>Consulta los datos descargados y guarda registros durante tu jornada. Los pendientes se envían a AgroKODIT cuando vuelvas a conectarte y pulses «Sincronizar».</p>
+    <p id="estado-offline" class="estado-offline" role="status" aria-live="polite">Preparando el dispositivo…</p>
+    <p id="perfil-offline"></p>
+    <div class="acciones-modulo offline-controles">
+        <button type="button" id="preparar-offline" class="boton">Preparar / actualizar este dispositivo</button>
+        <button type="button" id="sincronizar-offline" class="boton" disabled>Sincronizar pendientes</button>
+        <button type="button" id="instalar-offline" class="boton" hidden>Instalar AgroKODIT</button>
+        <button type="button" id="borrar-offline" class="boton salir" hidden>Borrar datos del dispositivo</button>
+    </div>
+    <p class="ayuda-offline">Antes de salir al campo, inicia sesión y prepara este dispositivo con conexión. Los datos de tu cuenta quedarán guardados en este celular. No se guardan contraseñas.</p>
+    <p id="acceso-offline"><a href="{% url 'login' %}?next={% url 'aplicacion_offline' %}">Iniciar sesión</a> · <a href="{% url 'panel' %}">Ir a mi panel</a></p>
+    <noscript><p>Activa JavaScript para guardar y consultar registros sin conexión.</p></noscript>
+    <div id="trabajo-offline" hidden>
+        <nav class="indice-panel" aria-label="Registros disponibles sin conexión">
+            <button type="button" class="boton salir" data-modulo="trabajadores">Trabajadores</button>
+            <button type="button" class="boton salir" data-modulo="asistencias">Asistencia</button>
+            <button type="button" class="boton salir" data-modulo="cosechas">Cosechas</button>
+            <button type="button" class="boton salir" data-modulo="planillas">Planillas</button>
+            <button type="button" class="boton salir" data-modulo="capachos">Capachos</button>
+        </nav>
+        <h2 id="titulo-registros">Registros</h2>
+        <div class="formulario-operativo offline-busqueda">
+            <label for="buscar-offline">Buscar en los registros descargados y pendientes</label>
+            <input id="buscar-offline" type="search" placeholder="Nombre, RUT, fecha o cuartel…">
+            <label for="filtrar-rol-offline" id="etiqueta-filtrar-rol">Rol del trabajador</label>
+            <select id="filtrar-rol-offline">
+                <option value="">Todos los roles</option>
+                {% for valor, etiqueta in roles_laborales %}<option value="{{ valor }}">{{ etiqueta }}</option>{% endfor %}
+                <option value="sin_asignar">Sin asignar</option>
+            </select>
+        </div>
+        <button type="button" id="nuevo-offline" class="boton">Registrar</button>
+        <form id="registro-offline" class="formulario-operativo" hidden>
+            <h3 id="titulo-formulario-offline">Registrar</h3>
+            <p>Se guardará en este dispositivo hasta que lo sincronices.</p>
+            <div id="campos-offline"></div>
+            <p id="error-formulario-offline" role="alert"></p>
+            <div class="acciones-modulo"><button type="submit" class="boton">Guardar en el dispositivo</button><button type="button" class="boton salir" id="cancelar-offline">Cancelar</button></div>
+        </form>
+        <div class="tabla-gestion" tabindex="0" role="region" aria-label="Registros del dispositivo">
+            <table><thead id="columnas-offline"></thead><tbody id="filas-offline"></tbody></table>
+        </div>
+        <section id="pendientes-offline" aria-labelledby="titulo-pendientes">
+            <h2 id="titulo-pendientes">Pendientes de sincronizar</h2>
+            <p>Los registros pendientes aún no están guardados en el servidor. Si un dato requiere corrección, se conservará aquí.</p>
+            <ul id="lista-pendientes"></ul>
+        </section>
+    </div>
+    <details class="ayuda-instalacion">
+        <summary>Cómo llevar AgroKODIT al celular</summary>
+        <ol>
+            <li>Abre la dirección HTTPS de AgroKODIT con conexión e inicia sesión.</li>
+            <li>En esta pantalla, pulsa «Preparar / actualizar este dispositivo» y espera la confirmación.</li>
+            <li>En Android, usa «Instalar AgroKODIT» o «Instalar aplicación» en el menú del navegador. En iPhone, abre Safari y selecciona Compartir → Añadir a pantalla de inicio.</li>
+            <li>Abre la aplicación instalada, incluso sin internet. Al regresar, conéctate, inicia sesión con la misma cuenta y pulsa «Sincronizar pendientes».</li>
+        </ol>
+        <p>La dirección 127.0.0.1 del computador no sirve desde el celular. La primera preparación necesita una dirección HTTPS accesible desde el teléfono. Sin conexión se consultan los registros descargados y se crean registros nuevos; las ediciones de registros del servidor, validaciones y cambios de permisos requieren conexión.</p>
+    </details>
+</div>
+<template id="form-trabajadores">
+    <p><label for="offline-rut">RUT</label><input id="offline-rut" name="rut" data-rut maxlength="12" placeholder="12345678-5" required></p>
+    <div class="campos-trabajador">
+        <p class="campo-formulario campo-nombre"><label for="offline-primer-nombre">Primer nombre</label><input id="offline-primer-nombre" name="primer_nombre" maxlength="100" autocomplete="given-name" required></p>
+        <p class="campo-formulario campo-nombre"><label for="offline-segundo-nombre">Segundo nombre</label><input id="offline-segundo-nombre" name="segundo_nombre" maxlength="100" autocomplete="additional-name" aria-describedby="ayuda-segundo-nombre"><small id="ayuda-segundo-nombre">Opcional.</small></p>
+        <p class="campo-formulario campo-nombre"><label for="offline-primer-apellido">Primer apellido</label><input id="offline-primer-apellido" name="primer_apellido" maxlength="100" autocomplete="family-name" required></p>
+        <p class="campo-formulario campo-nombre"><label for="offline-segundo-apellido">Segundo apellido</label><input id="offline-segundo-apellido" name="segundo_apellido" maxlength="100" aria-describedby="ayuda-segundo-apellido"><small id="ayuda-segundo-apellido">Opcional.</small></p>
+    </div>
+    <p><label for="offline-telefono">Teléfono</label><input id="offline-telefono" name="telefono" type="tel" maxlength="30"></p>
+    <p data-campo-rol><label for="offline-rol">Rol del trabajador</label><select id="offline-rol" name="rol_laboral" required><option value="">Selecciona un rol</option>{% for valor, etiqueta in roles_laborales %}<option value="{{ valor }}">{{ etiqueta }}</option>{% endfor %}</select><small>Cargo laboral. No otorga permisos de acceso.</small></p>
+    <p><label for="offline-email">Correo electrónico</label><input id="offline-email" name="email" type="email"></p>
+    <p><label for="offline-ingreso">Fecha de ingreso</label><input id="offline-ingreso" name="fecha_ingreso" type="date" required></p>
+    <p><label for="offline-supervisor">Supervisor</label><select id="offline-supervisor" name="supervisor"><option value="">Sin asignar</option></select></p>
+    <p><label for="offline-activo"><input id="offline-activo" name="activo" type="checkbox" checked> Activo</label></p>
+</template>
+<template id="form-asistencias">
+    <p><label for="offline-trabajador">Trabajador</label><select id="offline-trabajador" name="trabajador" required></select></p>
+    <p><label for="offline-fecha">Fecha</label><input id="offline-fecha" name="fecha" type="date" required></p>
+    <p><label for="offline-estado">Estado</label><select id="offline-estado" name="estado"><option value="presente">Presente</option><option value="ausente">Ausente</option><option value="permiso">Permiso</option></select></p>
+    <p><label for="offline-entrada">Entrada</label><input id="offline-entrada" name="entrada" type="time"></p>
+    <p><label for="offline-salida">Salida</label><input id="offline-salida" name="salida" type="time"></p>
+    <p><label for="offline-observaciones">Observaciones</label><textarea id="offline-observaciones" name="observaciones" maxlength="2000" rows="3"></textarea></p>
+</template>
+<template id="form-cosechas">
+    <p><label for="offline-trabajador">Trabajador</label><select id="offline-trabajador" name="trabajador" required></select></p>
+    <p><label for="offline-planilla">Planilla</label><select id="offline-planilla" name="planilla" required></select></p>
+    <p><label for="offline-cajas">Cajas</label><input id="offline-cajas" name="cajas" type="number" min="0" step="1" value="0" required></p>
+    <p><label for="offline-bins">Bins</label><input id="offline-bins" name="bins" type="number" min="0" step="1" value="0" required></p>
+    <p><label for="offline-kilos">Kilos</label><input id="offline-kilos" name="kilos" type="number" min="0" step="0.01" value="0" required></p>
+    <p><label for="offline-observaciones">Observaciones</label><textarea id="offline-observaciones" name="observaciones" maxlength="2000" rows="3"></textarea></p>
+</template>
+<template id="form-planillas">
+    <p><label for="offline-fecha">Fecha</label><input id="offline-fecha" name="fecha" type="date" required></p>
+    <p><label for="offline-cuartel">Cuartel</label><input id="offline-cuartel" name="cuartel" maxlength="120" required></p>
+    <p><label for="offline-observaciones">Observaciones</label><textarea id="offline-observaciones" name="observaciones" maxlength="2000" rows="3"></textarea></p>
+</template>
+<template id="form-capachos">
+    <p><label for="offline-trabajador">Cosechero autorizado</label><select id="offline-trabajador" name="trabajador" required></select></p>
+    <p><label for="offline-planilla-capachos">Planilla</label><select id="offline-planilla-capachos" name="planilla"><option value="">Jornada activa de hoy</option></select></p>
+    <p><label for="offline-cantidad">Capachos</label><input id="offline-cantidad" name="cantidad" type="number" min="0" step="1" value="0" required></p>
+    <p><label for="offline-bins-capachos">Bines</label><input id="offline-bins-capachos" name="bins" type="number" min="0" step="1" value="0" required></p>
+    <p><label for="offline-kilos-capachos">Kilos</label><input id="offline-kilos-capachos" name="kilos" type="number" min="0" step="0.01" value="0" required></p>
+</template>
+{% endblock %}
+{% block scripts %}<script src="{% static 'cartelera/js/nombres-trabajador.js' %}" defer></script><script src="{% static 'cartelera/js/offline.js' %}" defer></script>{% endblock %}

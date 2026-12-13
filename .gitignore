@@ -1,0 +1,49 @@
+# Credenciales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Bases de datos
+*.sqlite3
+*.sqlite3-*
+*.db
+
+# Archivos privados
+backups/
+media/
+private_documents/
+
+# Archivos generados
+staticfiles/
+*.log
+*.tmp
+
+# Entorno local
+.vscode/
+Microsoft/
+desktop.ini
+Thumbs.db
+
+# Datos y documentación sensible
+CUENTAS_PRUEBA.md
+API_Y_ATLAS.md
+RESULTADOS_TEST*.txt
+_permisos_result.txt
+FASE11_PREVIA_ELIMINACION.txt
+
+# Evidencias y resultados locales
+/pruebas/*.json
+/pruebas/*.pdf
+/pruebas/*.xlsx
+/pruebas/*.png
+/pruebas/*.md

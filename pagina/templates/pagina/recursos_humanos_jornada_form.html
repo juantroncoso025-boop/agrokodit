@@ -1,0 +1,18 @@
+{% extends 'pagina/base.html' %}
+{% block titulo %}Jornadas laborales | Recursos Humanos{% endblock %}
+{% block contenido %}
+<div class="panel-agro rh-jornadas">
+<a class="volver-panel" href="{% url 'rrhh_jornadas_panel' %}">← Jornadas laborales</a>
+<h1>{{ titulo }}</h1>
+{% if resumen %}
+<section class="resumen-confirmacion" aria-label="Resumen previo">
+<h2>Resumen previo a confirmar</h2>
+<p>Se asignará <strong>{{ resumen.horario.nombre }}</strong>{% if resumen.turno %} / turno <strong>{{ resumen.turno.nombre }}</strong>{% endif %} desde {{ resumen.desde }}{% if resumen.hasta %} hasta {{ resumen.hasta }}{% endif %} a:</p>
+<ul>{% for trabajador in resumen.trabajadores %}<li>{{ trabajador.nombre_completo }} · {{ trabajador.rut }}{% if trabajador.huerto %} · {{ trabajador.huerto.nombre }}{% endif %}{% if trabajador.cuadrilla %} · {{ trabajador.cuadrilla.nombre }}{% endif %}</li>{% endfor %}</ul>
+<form method="post">{% csrf_token %}{% for trabajador in resumen.trabajadores %}<input type="hidden" name="trabajadores" value="{{ trabajador.pk }}">{% endfor %}<input type="hidden" name="horario" value="{{ resumen.horario.pk }}"><input type="hidden" name="turno" value="{% if resumen.turno %}{{ resumen.turno.pk }}{% endif %}"><input type="hidden" name="desde" value="{{ resumen.desde|date:'Y-m-d' }}"><input type="hidden" name="hasta" value="{% if resumen.hasta %}{{ resumen.hasta|date:'Y-m-d' }}{% endif %}"><input type="hidden" name="motivo" value="{{ resumen.motivo }}"><input type="hidden" name="confirmar" value="1"><button class="boton" type="submit">Confirmar asignaciones</button></form>
+</section>
+{% else %}
+<form method="post" class="formulario-gestion">{% csrf_token %}{{ form.as_p }}{% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}<button class="boton" type="submit">Mostrar resumen</button></form>
+{% endif %}
+</div>
+{% endblock %}

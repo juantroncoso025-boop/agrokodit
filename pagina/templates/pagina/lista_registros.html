@@ -1,0 +1,34 @@
+{% extends 'pagina/base.html' %}
+{% block contenido %}
+<div class="panel-agro">
+    <a class="volver-panel" href="{% url 'panel' %}">← Mi panel</a>
+    <span class="etiqueta">{{ rol }}</span><h1>{{ titulo }}</h1>
+    {% if desgloses %}{% include 'pagina/resumen_produccion.html' %}<p><a href="{% url 'historial_cosechas' %}">Ver historial completo por día, trabajador y cuadrilla</a></p>{% endif %}
+    {% if resumen %}<dl class="resumen-panel">{% for etiqueta, valor in resumen %}<div><dt>{{ etiqueta }}</dt><dd>{{ valor }}</dd></div>{% endfor %}</dl>{% endif %}
+    {% if filtro %}<form method="get" class="formulario-operativo filtros-reporte">{{ filtro.as_p }}<button type="submit" class="boton">Filtrar</button>{% if filtro_trabajadores %} <a href="{% url 'lista_modulo' 'trabajadores' %}">Limpiar filtro</a>{% endif %}</form>{% endif %}
+    <div class="acciones-modulo">{% if crear %}<a href="{{ crear }}" class="boton">Registrar</a>{% endif %}{% if escanea_qr %}<a href="{% url 'escanear_qr' %}?iniciar=1" class="boton">Escanear QR</a>{% if not entorno_pruebas and not atlas_principal %}<form method="post" action="{% url 'reintentar_asistencias_atlas' %}">{% csrf_token %}<button type="submit" class="boton salir">Enviar pendientes a Atlas</button></form>{% endif %}{% endif %}{% if exportar %}<a href="{{ exportar }}" class="boton">Descargar CSV</a>{% endif %}</div>
+    {% if exportar_pdf %}<div class="acciones-modulo"><a class="boton" href="{{ exportar_pdf }}">Descargar PDF</a><a class="boton" href="{{ exportar_excel }}">Descargar Excel</a></div>{% endif %}
+    <div class="tabla-gestion" tabindex="0" role="region" aria-label="Registros de {{ titulo|lower }}">
+    {% if es_cosecha and escanea_cosechas_qr %}<p><a class="boton" href="{% url 'escanear_cosecha_qr' %}">Escanear QR de cosecha</a></p>{% endif %}
+    <table><thead><tr>{% for columna in columnas %}<th scope="col">{{ columna }}</th>{% endfor %}{% if es_asistencia %}<th scope="col">Atlas</th>{% endif %}<th scope="col">Acciones</th></tr></thead>
+    <tbody>{% for fila in filas %}<tr>
+        {% for valor in fila.valores %}<td>{{ valor }}</td>{% endfor %}
+        {% if es_asistencia %}<td>{{ fila.objeto.estado_atlas }}</td>{% endif %}
+        <td><div class="acciones-fila">
+            {% if fila.ficha %}<a href="{{ fila.ficha }}">Ficha / QR</a>{% endif %}
+            {% if fila.qr_cosecha %}<a href="{{ fila.qr_cosecha }}">Cosecha / QR</a>{% endif %}
+            {% if fila.planilla %}<a href="{{ fila.planilla }}">Ver planilla</a>{% endif %}
+            {% if fila.editar %}<a href="{{ fila.editar }}">Editar</a>{% endif %}
+            {% if fila.historial %}<a href="{{ fila.historial }}">Historial</a>{% endif %}
+            {% if fila.validar %}<form method="post" action="{{ fila.validar }}">{% csrf_token %}<button class="boton salir" type="submit">Validar asistencia</button></form>{% endif %}
+            {% if not fila.editar and not fila.historial and not fila.validar and not fila.ficha and not fila.qr_cosecha and not fila.planilla %}<span>Consulta</span>{% endif %}
+        </div></td>
+    </tr>{% empty %}<tr><td colspan="{% if es_asistencia %}{{ columnas|length|add:'2' }}{% else %}{{ columnas|length|add:'1' }}{% endif %}">No hay registros disponibles para este acceso y estos filtros.</td></tr>{% endfor %}</tbody></table>
+    </div>
+    {% if pagina.has_other_pages %}<nav class="indice-panel" aria-label="Páginas de registros">
+    {% if pagina.has_previous %}<a href="?{{ parametros }}&amp;page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+    <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+    {% if pagina.has_next %}<a href="?{{ parametros }}&amp;page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+    </nav>{% endif %}
+</div>
+{% endblock %}

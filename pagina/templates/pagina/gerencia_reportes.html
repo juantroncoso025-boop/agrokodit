@@ -1,0 +1,17 @@
+{% extends 'pagina/panel_rol.html' %}
+{% load static %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'cartelera/css/administrador.css' %}">{% endblock %}
+{% block nombre_rol %}Gerencia{% endblock %}
+{% block titulo_panel %}Reportes ejecutivos{% endblock %}
+{% block descripcion_panel %}Los datos y filtros de este reporte son los mismos utilizados por el panel ejecutivo.{% endblock %}
+{% block asistencia_personal_panel %}{% endblock %}
+{% block resumen_panel %}
+<nav class="indice-panel" aria-label="Tipos de reporte">{% for clave,titulo in reportes %}<a href="?reporte={{ clave }}">{{ titulo }}</a>{% endfor %}</nav>
+<p class="admin-periodo">Período: {{ datos.desde|date:'d/m/Y' }} a {{ datos.hasta|date:'d/m/Y' }} · Máximo 5.000 filas · 50 por página.</p>
+<section class="admin-indicadores"><article><span>Reporte</span><strong>{{ titulo_reporte }}</strong><small>Consulta de sólo lectura</small></article><article><span>Registros</span><strong>{{ filas.paginator.count }}</strong><small>Filtros aplicados</small></article></section>
+{% endblock %}
+{% block indice_panel %}<a href="#tabla-gerencia">Tabla</a><a href="#exportar-gerencia">Exportar</a>{% endblock %}
+{% block funciones_panel %}
+<section id="tabla-gerencia" class="admin-actividad"><h2>{{ titulo_reporte }}</h2><div class="tabla-contenedor"><table><thead><tr>{% for columna in columnas %}<th>{{ columna }}</th>{% endfor %}</tr></thead><tbody>{% for fila in filas %}<tr>{% for valor in fila %}<td>{{ valor }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="20">No hay datos acreditados para los filtros seleccionados.</td></tr>{% endfor %}</tbody></table></div>{% if filas.has_other_pages %}<nav aria-label="Paginación"><a href="?reporte={{ reporte }}&page={{ filas.previous_page_number }}">Anterior</a> <span>Página {{ filas.number }} de {{ filas.paginator.num_pages }}</span> <a href="?reporte={{ reporte }}&page={{ filas.next_page_number }}">Siguiente</a></nav>{% endif %}</section>
+<section id="exportar-gerencia" class="modulo-panel tarjeta-modulo"><h2>Exportación auditada</h2><p>La auditoría se registra antes de entregar el archivo. Los archivos son privados y no se almacenan.</p><div class="acciones-modulo"><a class="boton" href="?reporte={{ reporte }}&formato=pdf">PDF</a><a class="boton" href="?reporte={{ reporte }}&formato=xlsx">Excel</a><a class="boton" href="?reporte={{ reporte }}&formato=csv">CSV</a></div></section>
+{% endblock %}

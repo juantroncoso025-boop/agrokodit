@@ -1,0 +1,30 @@
+{% extends 'pagina/base.html' %}
+{% load static %}
+{% block estilos %}{% if eliminar_trabajador_url %}<link rel="stylesheet" href="{% static 'cartelera/css/trabajador-eliminar.css' %}">{% endif %}{% endblock %}
+{% block contenido %}
+<div class="panel-agro">
+    <a class="volver-panel" href="{{ volver }}">← Volver</a><span class="etiqueta">{{ rol }}</span><h1>{{ titulo }}</h1>
+    <form method="{% if es_filtro %}get{% else %}post{% endif %}" class="formulario-operativo">
+        {% if not es_filtro %}{% csrf_token %}{% endif %}
+        {% if eliminacion_bloqueada %}<aside class="aviso-eliminar-trabajador" role="note"><strong>Conserva su historial desactivando al trabajador.</strong><p>Desmarca el campo <a href="#id_activo">Activo</a> y pulsa «Guardar registro». Los registros anteriores se conservarán.</p></aside>{% endif %}
+        {% if formulario.es_trabajador %}
+        {{ formulario.non_field_errors }}
+        <div class="campos-trabajador">
+            {% for campo in formulario %}
+            <div class="campo-formulario{% if campo.name in formulario.campos_nombre %} campo-nombre{% endif %}">
+                {{ campo.errors }}{{ campo.label_tag }}{{ campo }}
+                {% if campo.help_text %}<span class="helptext" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</span>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}{{ formulario.as_p }}{% endif %}
+        <div class="acciones-modulo"><button class="boton" type="submit">{% if es_filtro %}Aplicar filtros{% else %}Guardar registro{% endif %}</button><a href="{{ volver }}">Cancelar</a>{% if eliminar_trabajador_url %}<button class="boton boton-eliminar" id="abrir-eliminar-trabajador" type="submit" name="confirmacion" value="revisar" formaction="{{ eliminar_trabajador_url }}" formmethod="post" formnovalidate aria-haspopup="dialog" aria-controls="dialogo-eliminar-trabajador">Eliminar</button>{% endif %}</div>
+    </form>
+    {% if eliminar_trabajador_url %}
+    <dialog id="dialogo-eliminar-trabajador" class="modal-eliminar-trabajador" aria-labelledby="pregunta-eliminar-trabajador">
+        {% include 'pagina/confirmacion_eliminar_trabajador.html' with trabajador=trabajador_a_eliminar en_dialogo=True %}
+    </dialog>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% if eliminar_trabajador_url %}<script src="{% static 'cartelera/js/trabajador-eliminar.js' %}" defer></script>{% endif %}{% endblock %}

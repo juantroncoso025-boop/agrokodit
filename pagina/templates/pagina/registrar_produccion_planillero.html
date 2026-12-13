@@ -1,0 +1,32 @@
+{% extends 'pagina/base.html' %}{% load static %}
+{% block titulo %}Registro de kilos y bines | AgroKODIT{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'cartelera/css/capachos.css' %}">{% endblock %}
+{% block contenido %}
+<div class="panel-agro" id="aplicacion-cosecha-planillera" data-buscar="{% url 'buscar_trabajador_cosecha_planillero' %}">
+    <a class="volver-panel" href="{{ volver }}">← Volver al panel</a>
+    <span class="etiqueta">Producción diaria</span><h1>Registro de kilos y bines</h1>
+    {% if messages %}{% for message in messages %}<p class="estado-calendario" role="status">{{ message }}</p>{% endfor %}{% endif %}
+    <p>Huerto asignado: <strong>{{ huerto }}</strong></p>
+    <form id="form-cosecha-planillera" method="post" action="{% url 'guardar_produccion_planillero' %}" class="formulario-operativo">
+        {% csrf_token %}{{ formulario.non_field_errors }}{{ formulario.solicitud }}
+        <div class="campo-formulario">{{ formulario.fecha.errors }}{{ formulario.fecha.label_tag }}{{ formulario.fecha }}</div>
+        <label for="buscar-trabajador-cosecha">Buscar cosechero por RUT, nombre o apellido</label>
+        <input id="buscar-trabajador-cosecha" type="search" autocomplete="off" placeholder="RUT, nombre o apellido" aria-controls="resultados-trabajadores-cosecha">
+        <div id="resultados-trabajadores-cosecha" role="listbox" aria-label="Coincidencias de cosecheros"></div>
+        <p id="trabajador-seleccionado-cosecha" role="status">Selecciona explícitamente un cosechero.</p>
+        <div hidden>{{ formulario.trabajador }}</div>
+        <div class="campos-trabajador">
+            <div class="campo-formulario">{{ formulario.kilos.errors }}{{ formulario.kilos.label_tag }}{{ formulario.kilos }}</div>
+            <div class="campo-formulario">{{ formulario.bins.errors }}{{ formulario.bins.label_tag }}{{ formulario.bins }}</div>
+        </div>
+        <button class="boton" type="submit">Guardar producción</button>
+    </form>
+    <p id="estado-busqueda-cosecha" role="status" aria-live="polite"></p>
+    <section class="resumen-planillera" aria-labelledby="titulo-resumen-produccion"><h2 id="titulo-resumen-produccion">Resumen de producción de hoy</h2>
+        <div class="tabla-gestion" tabindex="0"><table><thead><tr><th>Cosechero</th><th>Kilos</th><th>Bines</th></tr></thead><tbody>
+        {% for fila in filas %}<tr><td>{{ fila.trabajador__primer_nombre }} {{ fila.trabajador__primer_apellido }}</td><td>{{ fila.kilos }}</td><td>{{ fila.bins }}</td></tr>{% empty %}<tr><td colspan="3">No hay producción registrada hoy.</td></tr>{% endfor %}
+        </tbody><tfoot><tr><th>Total general</th><th>{{ total_kilos }}</th><th>{{ total_bins }}</th></tr></tfoot></table></div>
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'cartelera/js/planillero-cosecha.js' %}" defer></script>{% endblock %}

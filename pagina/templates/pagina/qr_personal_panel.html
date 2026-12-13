@@ -1,0 +1,16 @@
+{% if trabajador_qr %}
+<section class="acceso-qr-personal" aria-labelledby="titulo-qr-personal">
+    <div class="qr-personal-datos">
+        <span class="etiqueta">Asistencia y cosechas</span>
+        <h2 id="titulo-qr-personal">Mi código QR</h2>
+        <p class="qr-personal-nombre">{{ trabajador_qr.nombre_completo }}</p>
+        <p>Muestra este código al encargado para registrar tu asistencia o identificarte al registrar tu cosecha.</p>
+        {% if trabajador_qr.qr_activo and trabajador_qr.activo %}<p class="acciones-modulo"><a href="{% url 'ficha_trabajador' trabajador_qr.pk %}">Ver e imprimir QR</a><a href="{% url 'imagen_qr_trabajador' trabajador_qr.pk %}" download="mi-qr-agrokodit.svg">Descargar QR</a></p>{% endif %}
+    </div>
+    {% if trabajador_qr.qr_activo and trabajador_qr.activo %}
+    <div class="qr-personal-codigo">
+        <img src="{% url 'imagen_qr_trabajador' trabajador_qr.pk %}" alt="Mi código QR de asistencia y cosechas" width="300" height="300">
+    </div>
+    {% else %}<p>Tu código está revocado o tu ficha está inactiva. Contacta al encargado.</p>{% endif %}
+</section>
+{% endif %}

@@ -1,0 +1,29 @@
+{% extends 'pagina/panel_rol.html' %}
+{% block nombre_rol %}Jefe de cuadrilla{% endblock %}
+{% block titulo_panel %}Asistencia de trabajadores{% endblock %}
+{% block descripcion_panel %}Consulta de asistencia atribuible a tus cuadrillas. Esta vista es solo de lectura.{% endblock %}
+{% block volver_panel %}<a class="volver-panel" href="{% url 'panel_jefe' %}">← Volver al panel</a>{% endblock %}
+{% block resumen_panel %}
+<form method="get" class="filtros-panel">
+<label>Periodo <select name="periodo"><option value="dia" {% if periodo == 'dia' %}selected{% endif %}>Diario</option><option value="semana" {% if periodo == 'semana' %}selected{% endif %}>Semanal</option><option value="mes" {% if periodo == 'mes' %}selected{% endif %}>Mensual</option></select></label>
+<label>Fecha <input type="date" name="fecha" value="{{ filtros.fecha|default:inicio|date:'Y-m-d' }}"></label>
+<label>Desde <input type="date" name="desde" value="{{ filtros.desde }}"></label><label>Hasta <input type="date" name="hasta" value="{{ filtros.hasta }}"></label>
+<label>Cuadrilla <select name="cuadrilla"><option value="">Todas mis cuadrillas</option>{% for c in cuadrillas %}<option value="{{ c.pk }}" {% if filtros.cuadrilla == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.nombre }} · {{ c.huerto|default:'Sin huerto' }}</option>{% endfor %}</select></label>
+<label>Huerto <select name="huerto"><option value="">Todos</option>{% for id,nombre in huertos %}<option value="{{ id }}" {% if filtros.huerto == id|stringformat:'s' %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label>
+<label>Trabajador <input type="text" name="trabajador" value="{{ filtros.trabajador }}" inputmode="numeric"></label><label>Buscar RUT/nombre <input type="search" name="q" value="{{ filtros.q }}"></label>
+<label>Rol <select name="rol"><option value="">Todos</option>{% for id,nombre in roles %}<option value="{{ id }}" {% if filtros.rol == id %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label>
+<label>Planillera <select name="planillera"><option value="">Todas</option>{% for id,nombre in planilleras %}<option value="{{ id }}" {% if filtros.planillera == id|stringformat:'s' %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label>
+<label>Estado <select name="estado"><option value="">Todos</option>{% for id,nombre in estados %}<option value="{{ id }}" {% if filtros.estado == id %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label>
+<label>Origen <select name="origen"><option value="">Todos</option>{% for id,nombre in origenes %}<option value="{{ id }}" {% if filtros.origen == id %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label>
+<button class="boton" type="submit">Consultar</button></form>
+{% if not cuadrillas %}<p class="estado-vacio">No tienes cuadrillas activas autorizadas.</p>{% endif %}
+<dl class="resumen-panel metricas-panel">{% for titulo,valor in indicadores %}<div><dt>{{ titulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}</dl>
+<p>El porcentaje de asistencia usa como denominador las jornadas de trabajadores cuya pertenencia histórica está demostrada durante el periodo consultado. Presente y Retraso cuentan como asistencia; Ausente, Permiso y Sin registro no.</p>
+{% endblock %}
+{% block indice_panel %}<a href="#tabla-asistencia">Registros de asistencia</a><a href="{% url 'jefe_mi_cuadrilla' %}?cuadrilla={{ seleccion }}">Mi cuadrilla</a>{% endblock %}
+{% block funciones_panel %}
+<section id="tabla-asistencia" class="modulo-panel tabla-gestion" tabindex="0"><h2>Registros autorizados: {{ inicio }}{% if fin != inicio %} a {{ fin }}{% endif %}</h2>
+<table><thead><tr><th>Fecha</th><th>Trabajador</th><th>RUT</th><th>Rol</th><th>Huerto</th><th>Cuadrilla</th><th>Estado</th><th>Entrada</th><th>Salida</th><th>Horas</th><th>Origen</th><th>Validación</th><th></th></tr></thead><tbody>
+{% for registro in registros %}<tr><td>{{ registro.fecha }}</td><td>{{ registro.trabajador.nombre_completo }}</td><td>{{ registro.trabajador.rut }}</td><td>{{ registro.trabajador.get_rol_laboral_display }}</td><td>{{ registro.trabajador.huerto|default:'Sin huerto' }}</td><td>{{ registro.trabajador.cuadrilla.nombre }}</td><td>{{ registro.get_estado_display }}</td><td>{{ registro.entrada|default:'Sin hora' }}</td><td>{{ registro.salida|default:'Sin hora' }}</td><td>{% if registro.horas_trabajadas is not None %}{{ registro.horas_trabajadas }}{% else %}Información pendiente{% endif %}</td><td>{{ registro.get_origen_display }}</td><td>{% if registro.validada %}Validada{% else %}Pendiente{% endif %}</td><td><a href="{% url 'jefe_asistencia_detalle' registro.pk %}">Detalle</a> · <a href="{% url 'jefe_asistencia_calendario' registro.trabajador.pk %}">Calendario</a></td></tr>{% empty %}<tr><td colspan="13">No hay registros de asistencia autorizados para este periodo.</td></tr>{% endfor %}</tbody></table>
+{% if pagina.has_previous %}<a href="{{ base }}page={{ pagina.previous_page_number }}">Anterior</a>{% endif %} Página {{ pagina.number }} de {{ pagina.paginator.num_pages|default:1 }} {% if pagina.has_next %}<a href="{{ base }}page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+</section>{% endblock %}

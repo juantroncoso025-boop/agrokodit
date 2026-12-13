@@ -1,0 +1,47 @@
+﻿{% extends 'pagina/base.html' %}
+{% load static identificadores %}
+{% block titulo %}Precios de frutas · AgroKODIT{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'cartelera/css/precios-frutas.css' %}">{% endblock %}
+{% block contenido %}
+<div class="panel-agro precios-frutas">
+    <a class="volver-panel" href="{% url 'panel' %}">← Mi panel</a>
+    <span class="etiqueta">Producción · {{ rol }}</span><h1>Precios de frutas</h1>
+    <p>Precio por kilo de cada variedad de manzana, ingresado por el administrador. Se utiliza para calcular el <strong>valor de la producción</strong>; no corresponde al sueldo del trabajador.</p>
+    {% if gestiona_precios %}
+    <section aria-labelledby="titulo-guardar-precio">
+        <h2 id="titulo-guardar-precio">{% if precio_editado %}Editar precio{% else %}Configurar precio por kilo{% endif %}</h2>
+        <form method="post" class="formulario-operativo formulario-precios">
+            {% csrf_token %}{{ formulario.as_p }}
+            <p class="fecha-precio"><strong>Fecha de actualización:</strong> {% if precio_editado %}{{ precio_editado.actualizada_en|date:'d/m/Y H:i:s' }} · Chile{% else %}Se registra automáticamente al guardar.{% endif %}</p>
+            <div class="acciones-modulo"><button type="submit" class="boton">Guardar precio</button>{% if precio_editado %}<a href="{% url 'precios_frutas' %}">Cancelar edición</a>{% endif %}</div>
+        </form>
+        <p><a class="boton salir" href="{% url 'agregar_variedad_manzana' %}">Agregar variedad de manzana</a></p>
+    </section>
+    {% else %}<p role="note">Puedes consultar los precios actuales. Su configuración está reservada al administrador.</p>{% endif %}
+    <section aria-labelledby="titulo-precios-vigentes">
+        <h2 id="titulo-precios-vigentes">Precios actuales</h2>
+        <div class="tabla-gestion" tabindex="0" role="region" aria-label="Precios por variedad de manzana">
+            <table><thead><tr><th scope="col">Variedad de manzana</th><th scope="col">Precio por kilo (CLP)</th><th scope="col">Actualización · Chile</th>{% if gestiona_precios %}<th scope="col">Responsable</th><th scope="col">Acciones</th>{% endif %}</tr></thead>
+            <tbody>{% for fila in filas_precios %}<tr>
+                <td>{{ fila.variedad.nombre }}</td><td>{% if fila.precio %}{{ fila.precio.precio|pesos }}{% else %}<span class="precio-pendiente">Precio pendiente de configuración</span>{% endif %}</td>
+                <td>{% if fila.precio %}{{ fila.precio.actualizada_en|date:'d/m/Y H:i:s' }}{% else %}—{% endif %}</td>
+                {% if gestiona_precios %}<td>{% if fila.precio %}{{ fila.precio.actualizada_por.get_full_name|default:fila.precio.actualizada_por.username }}{% else %}—{% endif %}</td>
+                <td class="acciones-precio">{% if fila.precio %}<a href="{% url 'editar_precio_fruta' fila.precio.pk %}">Editar precio</a><a href="{% url 'precios_frutas' %}?historial={{ fila.precio.pk|id_publico }}#historial-precios">Ver historial</a>{% else %}<a href="{% url 'precios_frutas' %}?variedad={{ fila.variedad.pk|id_publico }}#titulo-guardar-precio">Configurar precio</a>{% endif %}</td>{% endif %}
+            </tr>{% empty %}<tr><td colspan="5">No hay variedades registradas.</td></tr>{% endfor %}</tbody></table>
+        </div>
+    </section>
+    {% if consulta_precios and escanea_cosechas_qr %}<p><a class="boton" href="{% url 'escanear_cosecha_qr' %}">Registrar cosecha mediante QR</a></p>{% endif %}
+    {% if gestiona_precios %}
+    <section id="historial-precios" aria-labelledby="titulo-historial-precios">
+        <h2 id="titulo-historial-precios">Historial de modificaciones</h2>
+        {% if filtro_historial %}<p><a href="{% url 'precios_frutas' %}#historial-precios">Ver todas las variedades</a></p>{% endif %}
+        <div class="tabla-gestion" tabindex="0" role="region" aria-label="Historial de precios">
+            <table><thead><tr><th scope="col">Fecha · Chile</th><th scope="col">Variedad</th><th scope="col">Precio anterior (CLP/kg)</th><th scope="col">Precio nuevo (CLP/kg)</th><th scope="col">Administrador</th><th scope="col">Modificación</th></tr></thead>
+            <tbody>{% for movimiento in historial %}<tr><td>{{ movimiento.fecha|date:'d/m/Y H:i:s' }}</td><td>{{ movimiento.fruta }}</td><td>{% if movimiento.precio_anterior is not None %}{{ movimiento.precio_anterior|pesos }}{% else %}Sin precio previo{% endif %}</td><td>{{ movimiento.precio_nuevo|pesos }}</td><td>{{ movimiento.responsable.get_full_name|default:movimiento.responsable.username }}</td><td>{{ movimiento.get_accion_display }}</td></tr>{% empty %}<tr><td colspan="6">Aún no hay modificaciones de precios.</td></tr>{% endfor %}</tbody></table>
+        </div>
+        {% if historial.has_other_pages %}<nav class="indice-panel" aria-label="Páginas del historial">{% if historial.has_previous %}<a href="?historial={{ filtro_historial|urlencode }}&amp;page={{ historial.previous_page_number }}#historial-precios">Anterior</a>{% endif %}<span>Página {{ historial.number }} de {{ historial.paginator.num_pages }}</span>{% if historial.has_next %}<a href="?historial={{ filtro_historial|urlencode }}&amp;page={{ historial.next_page_number }}#historial-precios">Siguiente</a>{% endif %}</nav>{% endif %}
+    </section>
+    {% if precios_anteriores %}<section><h2>Configuraciones anteriores</h2><p>Se conservan los precios de la versión anterior. Configura cada variedad por separado para el valor de producción.</p><ul>{% for precio in precios_anteriores %}<li>{{ precio.fruta }} · {{ precio.precio|pesos }} por {{ precio.get_unidad_pago_display|lower }}</li>{% endfor %}</ul></section>{% endif %}
+    {% endif %}
+</div>
+{% endblock %}

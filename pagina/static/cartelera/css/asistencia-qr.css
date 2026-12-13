@@ -1,0 +1,24 @@
+.escaner-qr, .tarjeta-qr, .resultado-qr { max-width: 760px; margin: 24px 0; padding: clamp(20px, 4vw, 32px); border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+#camara-qr { width: 100%; max-width: 480px; overflow: hidden; border-radius: 8px; }
+#camara-qr video { max-width: 100%; }
+.cargar-qr { display: block; margin: 24px 0 8px; }
+.imagen-qr { display: block; width: min(100%, 320px); height: auto; background: white; }
+.confirmacion-qr { display: flex !important; align-items: flex-start; gap: 12px; }
+.confirmacion-qr input { flex: 0 0 20px; margin-top: 3px !important; }
+.ayuda-qr { max-width: 80ch; font-size: .85rem; }
+.acciones-qr form { margin: 0; }
+.confirmacion-cosecha { width: min(92vw, 620px); max-height: 90vh; overflow: auto; padding: clamp(20px, 4vw, 32px); border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink); }
+.confirmacion-cosecha::backdrop { background: rgb(0 0 0 / 65%); }
+#resumen-confirmacion-cosecha { white-space: pre-line; overflow-wrap: anywhere; }
+#estado-qr { max-width: 760px; padding: 16px; border-left: 3px solid var(--accent); background: var(--soft); overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+    .escaner-qr .acciones-modulo, #confirmar-qr .acciones-modulo { align-items: stretch; flex-direction: column; }
+}
+@media print {
+    header, footer, nav, .volver-panel, .acciones-qr, .ayuda-qr, .avisos-gestion { display: none !important; }
+    body, .ficha-qr, .tarjeta-qr { background: white !important; color: black !important; }
+    .ficha-qr { padding: 0; }
+    .ficha-qr h1, .ficha-qr h2, .ficha-qr p { color: black; }
+    .tarjeta-qr { border: 0; break-inside: avoid; }
+    .imagen-qr { width: 75mm; }
+}

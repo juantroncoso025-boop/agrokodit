@@ -1,0 +1,31 @@
+/* Sección de privacidad compartida por Inicio y la página independiente. */
+.pagina-normativa {
+    width: 100%;
+    padding: 80px var(--espacio-lateral) 64px;
+    color: var(--ink);
+    background: var(--page);
+}
+.pagina-normativa .contenido-normativa { max-width: 1200px; margin-inline: auto; }
+.pagina-normativa .cabecera-normativa { max-width: 780px; margin-bottom: 36px; }
+.pagina-normativa .cabecera-normativa .etiqueta { color: var(--accent); }
+.pagina-normativa .titulo-normativa { margin: 18px 0; font-size: clamp(2rem, 4.5vw, 3.4rem); font-weight: 750; line-height: 1.08; letter-spacing: -.05em; }
+.pagina-normativa .cabecera-normativa p { max-width: 65ch; margin: 0; font-size: 1rem; }
+.pagina-normativa .normas-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.pagina-normativa .norma { min-width: 0; padding: clamp(24px, 2.5vw, 32px); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; background: var(--surface); }
+.pagina-normativa .norma .titulo-norma { margin: 0 0 16px; color: var(--accent); font-size: 1.2rem; line-height: 1.35; letter-spacing: -.02em; }
+.pagina-normativa .norma p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.75; }
+@media (max-width: 1100px) {
+    .pagina-normativa .normas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+    .pagina-normativa { padding-top: 52px; }
+}
+@media (max-width: 700px) {
+    .pagina-normativa .cabecera-normativa { margin-bottom: 28px; }
+    .pagina-normativa .normas-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+@media print {
+    .pagina-normativa { --ink: #111111; --muted: #444444; --accent: #203b2d; --surface: #ffffff; padding: 0; color-scheme: light; background: #ffffff; }
+    .pagina-normativa .normas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pagina-normativa .norma { break-inside: avoid; }
+}

@@ -1,0 +1,4 @@
+{% extends 'pagina/base.html' %}{% load static %}
+{% block titulo %}Confirmar eliminación | AgroKODIT{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'cartelera/css/trabajador-eliminar.css' %}">{% endblock %}
+{% block contenido %}<div class="panel-agro"><a class="volver-panel" href="{{ volver }}">← Volver al trabajador</a><section class="formulario-operativo">{% include 'pagina/confirmacion_eliminar_trabajador.html' %}</section></div>{% endblock %}

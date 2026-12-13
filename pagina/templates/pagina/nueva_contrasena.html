@@ -1,0 +1,23 @@
+{% extends 'pagina/recuperacion_base.html' %}
+{% block titulo %}Crear nueva contraseña | AgroKODIT{% endblock %}
+{% block titulo_recuperacion %}{% if validlink %}Crear nueva contraseña{% else %}Enlace no válido{% endif %}{% endblock %}
+{% block contenido_recuperacion %}
+{% if validlink %}
+<p>Escribe tu contraseña nueva y confírmala para recuperar el acceso a tu cuenta.</p>
+<form method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="errores-recuperacion" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+    {% if field.help_text %}<div class="ayuda-contrasena">{{ field.help_text|safe }}</div>{% endif %}
+    {% if field.errors %}<div class="errores-recuperacion" role="alert">{{ field.errors }}</div>{% endif %}
+    {% endfor %}
+    <button type="submit" class="boton">Guardar contraseña</button>
+</form>
+{% else %}
+<p>Este enlace venció, ya fue utilizado o no es válido. Solicita uno nuevo para recuperar tu contraseña.</p>
+<a href="{% url 'password_reset' %}" class="boton">Solicitar otro enlace</a>
+{% endif %}
+<a href="{% url 'login' %}" class="volver-login">Volver a iniciar sesión</a>
+{% endblock %}

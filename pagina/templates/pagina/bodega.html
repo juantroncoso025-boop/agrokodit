@@ -1,0 +1,17 @@
+{% extends 'pagina/base.html' %}
+{% block titulo %}Bodega | AgroKODIT{% endblock %}
+{% block contenido %}
+<div class="panel-agro">
+    <a class="volver-panel" href="{% url 'panel' %}">← Mi panel</a>
+    <span class="etiqueta">Bodega</span><h1>Recepciones de bodega</h1>
+    <p>Registra productos recibidos y consulta los kilos, cajas y ubicación de cada recepción.</p>
+    <p><a class="boton" href="{% url 'recepcion_producto' %}">Recepción de producto vinculada a cosechas</a></p><p>Los registros generales sin cosecha vinculada se conservan en bodega. Usa Recepción de producto para conciliar los kilos cosechados y entregados.</p>
+    <dl class="resumen-panel"><div><dt>Kilos recibidos</dt><dd>{{ totales.kilos|default:'0' }}</dd></div><div><dt>Cajas recibidas</dt><dd>{{ totales.cajas|default:'0' }}</dd></div></dl>
+    <form method="post" class="formulario-operativo">{% csrf_token %}{{ formulario.as_p }}<button class="boton" type="submit">Registrar recepción</button></form>
+    <div class="tabla-gestion" tabindex="0" role="region" aria-label="Recepciones de bodega"><table>
+        <thead><tr><th scope="col">Fecha y hora</th><th scope="col">Producto</th><th scope="col">Ubicación</th><th scope="col">Kilos</th><th scope="col">Cajas</th><th scope="col">Responsable</th><th scope="col">Observaciones</th></tr></thead>
+        <tbody>{% for recepcion in pagina %}<tr><td>{{ recepcion.fecha|date:'d/m/Y H:i:s' }}</td><td>{{ recepcion.producto }}</td><td>{{ recepcion.ubicacion }}</td><td>{{ recepcion.kilos }}</td><td>{{ recepcion.cajas }}</td><td>{{ recepcion.responsable.get_full_name|default:'Encargado autorizado' }}</td><td>{{ recepcion.observaciones }}</td></tr>{% empty %}<tr><td colspan="7">Todavía no hay recepciones registradas.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% if pagina.has_other_pages %}<nav class="indice-panel" aria-label="Páginas de bodega">{% if pagina.has_previous %}<a href="?page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}<span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>{% if pagina.has_next %}<a href="?page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}</nav>{% endif %}
+</div>
+{% endblock %}

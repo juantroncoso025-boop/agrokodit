@@ -1,0 +1,2 @@
+{% extends 'pagina/panel_rol.html' %}
+{% block contenido %}<div class="panel-agro usuarios-admin"><a href="{% url 'administrador_trabajadores' %}">Volver</a><h1>{{ titulo }}</h1><form method="post" action="{% if trabajador %}{% url 'administrador_trabajador_editar_guardar' trabajador.pk %}{% else %}{% url 'administrador_trabajador_guardar' %}{% endif %}">{% csrf_token %}{{ formulario.as_p }}<label>Motivo<textarea name="motivo" required minlength="5"></textarea></label><button type="submit">Guardar ficha</button></form></div>{% endblock %}

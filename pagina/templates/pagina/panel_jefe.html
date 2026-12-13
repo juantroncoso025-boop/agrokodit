@@ -1,0 +1,24 @@
+{% extends 'pagina/panel_rol.html' %}
+{% block nombre_rol %}Jefe de cuadrilla{% endblock %}
+{% block titulo_panel %}Panel de mis cuadrillas{% endblock %}
+{% block descripcion_panel %}Consulta la asistencia y la producción atribuibles al día seleccionado.{% endblock %}
+{% block resumen_panel %}
+<form method="get"><label>Cuadrilla <select name="cuadrilla">
+<option value="">Todas mis cuadrillas</option>{% for c in cuadrillas %}<option value="{{ c.pk }}" {% if seleccion == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nombre }} · {{ c.huerto|default:"Sin huerto" }}</option>{% endfor %}
+</select></label> <label>Fecha <input type="date" name="fecha" value="{{ fecha }}" required></label>
+{% if seccion and request.resolver_match.url_name == 'panel_jefe' %}<input type="hidden" name="seccion" value="{{ seccion }}">{% endif %}
+<button type="submit">Consultar</button></form>
+{% if not cuadrillas %}<p>No tienes cuadrillas activas asignadas.</p>{% endif %}
+<dl class="resumen-panel metricas-panel">{% for titulo, valor in indicadores %}<div><dt>{{ titulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}</dl>
+<p>El padrón es el actual. Asistencia y producción corresponden a la fecha elegida. «Sin registro» cuenta solo a quienes tienen asignación acreditada para ese día.</p>
+{% if seccion == 'reportes' %}{% for titulo, url in reportes %}<a class="boton" href="{{ url }}">{{ titulo }}</a> {% endfor %}{% endif %}
+{% if columnas %}<section><h2>{% if seccion == 'historial' %}Historial de producción del día{% else %}Consulta operativa{% endif %}</h2>
+<div class="tabla-gestion" tabindex="0"><table><thead><tr>{% for col in columnas %}<th>{{ col }}</th>{% endfor %}</tr></thead><tbody>
+{% for fila in pagina %}<tr>{% for valor in fila %}<td>{{ valor }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ columnas|length }}">Sin registros autorizados.</td></tr>{% endfor %}</tbody></table></div>
+{% if pagina.has_previous %}<a href="{{ base }}page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+{% if pagina.has_next %}<a href="{{ base }}page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+<a href="{{ base }}formato=csv">Descargar CSV</a></section>{% endif %}
+<section class="modulo-panel tarjeta-modulo"><h3>Reportes</h3><p>Indicadores, tablas y gráficos de mis cuadrillas autorizadas.</p><a class="boton" href="{% url 'jefe_reportes' %}">Abrir reportes</a></section>
+<section class="modulo-panel tarjeta-modulo"><h3>Historial operativo</h3><p>Eventos cronológicos con evidencia histórica.</p><a class="boton" href="{% url 'jefe_historial' %}">Abrir historial</a></section>{% endblock %}
+{% block funciones_panel %}{% for titulo, url in modulos %}<section class="modulo-panel tarjeta-modulo"><h3>{{ titulo }}</h3>
+{% if url %}<a class="boton" href="{{ url }}">Consultar {{ titulo|lower }}</a>{% else %}<p>Pendiente de implementación</p>{% endif %}</section>{% endfor %}{% endblock %}

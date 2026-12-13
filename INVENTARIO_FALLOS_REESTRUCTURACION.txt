@@ -1,0 +1,161 @@
+AGROKODIT - INVENTARIO VERIFICABLE DE FALLOS - ETAPA 3
+Suite: pagina
+Configuracion: config.settings_demo / SQLite aislada
+Descubiertas: 507
+Resultado: 456 aprobadas, 51 fallos, 0 errores
+
+Referencia anterior disponible: 497 pruebas, 447 aprobadas, 50 fallos, 0 errores.
+Los informes anteriores no contienen el inventario completo de los 50 identificadores, por lo que no se afirma coincidencia individual con esa referencia.
+
+IDENTIFICADORES OBSERVADOS EN LA EJECUCION ACTUAL
+
+1. pagina.tests.RolesAgroTests.test_html_propio_y_funciones_de_cada_rol (rol=Cosechero)
+2. pagina.tests.RolesAgroTests.test_html_propio_y_funciones_de_cada_rol (rol=Planillero)
+3. pagina.tests.RolesAgroTests.test_matriz_de_acceso_por_rol (rol=Planillero, ruta=/trabajador/)
+4. pagina.tests.RolesAgroTests.test_matriz_de_acceso_por_rol (rol=Operario agrícola, ruta=/trabajador/)
+5. pagina.tests.RolesAgroTests.test_menu_del_rol_es_consistente_entre_paginas (rol=Administrador)
+6. pagina.tests.RolesAgroTests.test_menu_del_rol_es_consistente_entre_paginas (rol=Cosechero)
+7. pagina.tests.RolesAgroTests.test_menu_del_rol_es_consistente_entre_paginas (rol=Planillero)
+8. pagina.tests.RolesAgroTests.test_navegacion_muestra_solo_accesos_del_rol
+9. pagina.tests_asistencia_personal.AsistenciaPersonalTests.test_trabajador_no_accede_al_listado_anterior_ni_puede_escribir
+10. pagina.tests_cuentas_prueba.CuentasPruebaTests.test_diez_cargos_cinco_accesos_y_solo_admin_es_staff_sin_superusuarios
+11. pagina.tests_cuentas_prueba.CuentasPruebaTests.test_qr_personal_se_muestra_en_los_roles_excepto_administrador
+12. pagina.tests_funcionales_roles.FuncionesRolesTests.test_los_diez_perfiles_completan_funciones_y_pruebas_no_dejan_datos
+13. pagina.tests_permisos.PermisosOperativosTests.test_asistencia_y_planilla_duplicadas_muestran_error_de_formulario
+14. pagina.tests_permisos.PermisosOperativosTests.test_cosechero_solo_ve_sus_registros
+15. pagina.tests_permisos.PermisosOperativosTests.test_matriz_de_consulta_de_modulos_en_servidor (rol=Cosechero, modulo=asistencias)
+16. pagina.tests_permisos.PermisosOperativosTests.test_matriz_de_consulta_de_modulos_en_servidor (rol=Cosechero, modulo=cosechas)
+17. pagina.tests_permisos.PermisosOperativosTests.test_matriz_de_consulta_de_modulos_en_servidor (rol=Planillero, modulo=trabajadores)
+18. pagina.tests_permisos.PermisosOperativosTests.test_matriz_de_consulta_de_modulos_en_servidor (rol=Planillero, modulo=cosechas)
+19. pagina.tests_permisos.PermisosOperativosTests.test_matriz_de_creacion_get_y_post_no_autorizados (rol=Planillero, modulo=cosechas)
+20. pagina.tests_permisos.PermisosOperativosTests.test_matriz_de_reportes_y_descargas (rol=Supervisor, tipo=asistencia)
+21. pagina.tests_permisos.PermisosOperativosTests.test_matriz_de_reportes_y_descargas (rol=Cosechero, tipo=produccion)
+22. pagina.tests_permisos.PermisosOperativosTests.test_matriz_de_reportes_y_descargas (rol=Planillero, tipo=produccion)
+23. pagina.tests_permisos.PermisosOperativosTests.test_planillero_corrige_solo_registros_propios_abiertos
+24. pagina.tests_permisos.PermisosOperativosTests.test_planillero_no_edita_ni_cierra_planillas_ajenas
+25. pagina.tests_permisos.PermisosOperativosTests.test_planillero_registra_produccion_y_no_puede_falsificar_responsable
+26. pagina.tests_permisos.PermisosOperativosTests.test_registros_invalidos_no_se_guardan
+27. pagina.tests_permisos.PermisosOperativosTests.test_se_revisa_el_cierre_de_planilla_nuevamente_antes_de_guardar
+28. pagina.tests_precios_frutas.PreciosFrutasTests.test_correccion_de_kilos_conserva_precio_y_registro_legacy_no_se_revaloriza
+29. pagina.tests_precios_frutas.PreciosFrutasTests.test_cosechador_ve_sus_kilos_sin_datos_de_precio_restringidos
+30. pagina.tests_precios_frutas.PreciosFrutasTests.test_flujo_web_qr_350_por_100_kg_es_produccion_no_sueldo
+31. pagina.tests_precios_frutas.PreciosFrutasTests.test_nuevos_registros_precio_actual_historicos_precio_original
+32. pagina.tests_precios_frutas.PreciosFrutasTests.test_sin_precio_muestra_pendiente_y_no_inventa_valor
+33. pagina.tests_qr_asistencia.QRAsistenciaTests.test_codigo_revocado_inactivo_y_confirmacion_vencida_no_marcan
+34. pagina.tests_qr_asistencia.QRAsistenciaTests.test_correccion_manual_se_audita_y_se_envia_sin_perder_la_entrada
+35. pagina.tests_qr_asistencia.QRAsistenciaTests.test_cosechero_ve_su_qr_en_el_panel_y_no_el_de_otro_trabajador
+36. pagina.tests_qr_asistencia.QRAsistenciaTests.test_encargado_puede_probar_entrada_y_salida_sin_contactar_atlas
+37. pagina.tests_qr_cosechas.QRCosechasTests.test_confirmacion_vencida_y_trabajador_reasignado
+38. pagina.tests_qr_cosechas.QRCosechasTests.test_cosechero_ve_su_qr_y_su_cosecha_sin_registrar_ni_ver_ajenas
+39. pagina.tests_qr_cosechas.QRCosechasTests.test_encargado_registra_y_cosecha_tiene_qr_consultable
+40. pagina.tests_qr_cosechas.QRCosechasTests.test_error_de_transaccion_atlas_ofrece_reintentar_sin_exponer_conexion
+41. pagina.tests_qr_cosechas.QRCosechasTests.test_historial_filtros_totales_y_correccion_auditada_solo_con_permiso
+42. pagina.tests_qr_cosechas.QRCosechasTests.test_no_permite_usar_confirmacion_de_asistencia_ni_otro_usuario
+43. pagina.tests_qr_cosechas.QRCosechasTests.test_nueva_fecha_cuartel_reutiliza_planillas_y_no_acepta_futuro_o_cero
+44. pagina.tests_qr_cosechas.QRCosechasTests.test_permiso_qr_no_da_edicion_general_ni_asistencia
+45. pagina.tests_qr_cosechas.QRCosechasTests.test_planilla_cerrada_cantidades_y_campos_no_autorizados
+46. pagina.tests_qr_cosechas.QRCosechasTests.test_prod_puede_identificar_cosechadores_de_otras_cuadrillas
+47. pagina.tests_qr_cosechas.QRCosechasTests.test_qr_aplica_precio_administrado_a_los_kilos
+48. pagina.tests_qr_cosechas.QRCosechasTests.test_qr_cosecha_distinto_del_personal_y_sin_datos_personales
+49. pagina.tests_qr_cosechas.QRCosechasTests.test_reintento_no_duplica_y_rechaza_cambio_del_mismo_envio
+50. pagina.tests_qr_cosechas.QRCosechasTests.test_scope_asignado_y_codigo_firmado_revocado_o_inactivo
+51. pagina.tests_sesion.SesionTests.test_otras_cuentas_conservan_el_acceso_al_modo_offline
+
+CLASIFICACION PRELIMINAR
+
+- Expectativas obsoletas/compatibilidad histórica: roles antiguos, paneles y rutas de perfiles retirados.
+- Permisos: expectativas antiguas sobre reportes, edición de Planillero y accesos genéricos; requieren revisión contra la matriz definitiva.
+- Fixtures/configuración: casos de precios, QR y sesión que dependen de cuentas o estados históricos.
+- QR/offline: casos que requieren separar comportamiento de Cosechero/Planillera de antiguos encargados.
+- Regresiones funcionales o de seguridad: no descartadas; requieren diagnóstico individual.
+
+Las diez pruebas nuevas de Etapa 3 aprobaron. No se eliminaron pruebas ni se redujo cobertura.
+
+ACTUALIZACION FASE 6 - GESTION DE COSECHAS
+
+La suite posterior descubrio 564 pruebas: 513 aprobadas, 51 fallos y 0 errores. Las 11 pruebas nuevas de Fase 6 aprobaron. El conteo de fallos permanece en 51 y no se evidencio un identificador nuevo atribuible a esta fase. QR, asistencia automatica, precios historicos y offline no fueron modificados.
+
+Investigación de Etapa 3: se confirmó y corrigió el alcance excesivo de `trabajadores_visibles()` para Planillera y la ausencia de filtrado por padrón en `registros_visibles()` para Asistencia. Las pruebas nuevas quedaron 10/10 y RR. HH. e integraciones 213/213. No existe evidencia suficiente para atribuir uno de los 51 identificadores a una regresión nueva porque no está disponible el inventario histórico completo de los 50 IDs; el incremento permanece bloqueado para clasificación individual. No se amplió el padrón ni se eliminaron pruebas.
+ACTUALIZACION FASE 7
+
+Se reprodujeron los 18 fallos combinados: 4 de QR de asistencia y 14 de QR de cosechas. `settings_demo` y `settings_sqlite` dieron el mismo resultado. La causa confirmada es compatibilidad/expectativas con perfiles antiguos Supervisor/Encargado en fixtures, frente a la autorización centralizada vigente; no se relajaron permisos ni se modificaron flujos QR/offline. La Fase 7 agregó 10 pruebas y todas aprobaron.
+
+Resultado suite posterior: 574 pruebas, 523 aprobadas, 51 fallos, 0 errores. No se observó incremento respecto de los 51 identificadores de referencia disponibles.
+
+ACTUALIZACION FASE 8 - GESTION DE PLANILLAS
+
+Se añadió la consola de consulta `/administrador/planillas/`, con detalle, filtros, paginación, indicadores y exportaciones auditadas. Se conservaron las fuentes separadas EntregaCapacho/Cosecha y no se modificaron guardar_produccion(), guardar_offline(), asistencia automática, QR, precios históricos ni IndexedDB.
+
+El cierre administrativo se mantiene bloqueado porque el servidor no puede acreditar operaciones offline aún desconectadas. Las planillas cerradas no admiten escritura, reapertura ni eliminación desde las rutas nuevas. Las 10 pruebas nuevas de Fase 8 aprobaron. No se atribuye ningún fallo histórico a esta fase sin evidencia de la suite completa.
+
+Resultado suite posterior Fase 8: 584 pruebas, 533 aprobadas, 51 fallos, 0 errores. El incremento de 574 a 584 corresponde a las 10 pruebas nuevas de Fase 8; el conjunto de fallos permanece en los 51 identificadores históricos ya listados. No se detectó una regresión nueva de planillas.
+
+ACTUALIZACION FASE 9.1 - FINALIZACION BODEGA E INVENTARIO
+
+Se añadieron interfaces y servicios funcionales para despachos, préstamos, devoluciones, transferencias, ajustes, alertas, historial y reportes operativos. La ejecución posterior descubrió 605 pruebas: 554 aprobadas, 51 fallos y 0 errores. Las 9 pruebas nuevas de Fase 9.1 aprobaron y no apareció un identificador nuevo atribuible a esta fase. Los 51 fallos históricos se conservan sin cambios.
+
+Validación final Fase 9: suite general 596/545/51/0 (pruebas/aprobadas/fallos/errores), frente a 584/533/51/0. El aumento corresponde exactamente a las 12 pruebas nuevas de Fase 9. No se detectó un identificador nuevo atribuible a esta fase y no se modificaron expectativas ni se eliminaron pruebas.
+
+Se añadió migración aditiva 0040 y los modelos/servicios de inventario. Recepciones históricas no se convierten en stock. La recepción nueva reutiliza guardar_producto() y genera una entrada idempotente solo por kilos efectivamente recibidos. Los 12 tests nuevos de Fase 9 aprobaron. No se modificaron asistencia automática, QR, producción, precios históricos ni offline.
+
+## Fase 10 — archivos añadidos/modificados
+
+- `pagina/administrador_huertos_cuadrillas.py`
+- `pagina/tests_administrador_fase10.py`
+- `pagina/urls.py`
+- `pagina/views.py`
+- `pagina/templates/pagina/administrador_huertos_cuadrillas.html`
+- `pagina/templates/pagina/administrador_huertos_cuadrillas_form.html`
+- `pagina/templates/pagina/administrador_huertos_cuadrillas_detalle.html`
+- `MODELO_HUERTOS_CUADRILLAS_AGROKODIT.md`
+- `INFORME_FASE_10_ADMINISTRADOR.md`
+- `RESULTADOS_TEST_ADMINISTRADOR_FASE_10.txt`
+
+## Actualizacion Fase 10.1
+
+La suite posterior descubrio 624 pruebas: 567 aprobadas, 57 fallos y 0 errores. Los 51 identificadores historicos anteriores siguen listados arriba. Los seis identificadores nuevos confirmados son expectativas incompatibles con el bloqueo de eliminacion permanente:
+
+- `pagina.tests_eliminar_trabajador.EliminarTrabajadorTests.test_confirmacion_alternativa_y_cancelar_no_guardan_campos_enviados`
+- `pagina.tests_eliminar_trabajador.EliminarTrabajadorTests.test_csrf_y_autenticacion_se_comprueban`
+- `pagina.tests_eliminar_trabajador.EliminarTrabajadorTests.test_elimina_solo_ficha_sin_registros_y_conserva_cuentas_roles_y_otras_fichas`
+- `pagina.tests_eliminar_trabajador.EliminarTrabajadorTests.test_error_de_base_no_informa_eliminacion_exitosa`
+- `pagina.tests_eliminar_trabajador.EliminarTrabajadorTests.test_get_no_elimina_y_post_exige_confirmacion`
+- `pagina.tests_eliminar_trabajador.EliminarTrabajadorTests.test_registro_inexistente_o_reenvio_devuelve_404`
+
+La causa es una politica de seguridad confirmada en Fase 10.1: las fichas laborales no se eliminan permanentemente. No se modificaron expectativas ni se eliminaron pruebas.
+
+## Actualizacion Fase 11
+
+Las seis expectativas antiguas de eliminación permanente se actualizaron justificadamente en `pagina/tests_eliminar_trabajador.py`. Cada caso conserva sus comprobaciones aplicables de autenticación, autorización, CSRF, GET/POST, parámetros manipulados, reintentos y ausencia de efectos secundarios; la expectativa nueva es rechazo de eliminación y conservación de ficha, cuenta, QR e historial.
+
+Resultado final: 633 pruebas, 582 aprobadas, 51 fallos, 0 errores. Los 51 identificadores observados son los mismos del inventario anterior; no se inventa una coincidencia con inventarios históricos incompletos.
+
+## Fase 12 — inventario posterior
+
+La prueba focal `pagina.tests_administrador_fase12.AdministradorTareasIncidenciasFase12Tests` ejecutó 9 casos y aprobó 9. La referencia general disponible al inicio de Fase 12 fue 633 pruebas, 582 aprobadas, 51 fallos y 0 errores. La suite final posterior descubrió 642 pruebas, 591 aprobadas, 51 fallos y 0 errores; los 51 identificadores permanecen históricos y no apareció uno nuevo atribuible a Fase 12.
+
+Archivos Fase 12: `pagina/administrador_tareas_incidencias.py`, `pagina/models.py`, `pagina/urls.py`, `pagina/roles.py`, `pagina/views.py`, `pagina/migrations/0043_transferenciaresponsabilidad.py`, `pagina/tests_administrador_fase12.py`, plantillas administrativas, `MODELO_TRANSFERENCIAS_TAREAS_INCIDENCIAS.md` e informes Fase 12.
+
+## Actualizacion Fase 13 - reportes generales
+
+La prueba focal `pagina.tests_administrador_fase13` ejecuto 7 casos y aprobo 7. La suite final descubrio 649 pruebas: 598 aprobadas, 51 fallos y 0 errores. El incremento de siete pruebas corresponde a la nueva suite de reportes.
+
+Los identificadores FAIL extraidos de la salida completa son los 51 identificadores historicos ya registrados en este inventario; no se observo un identificador adicional atribuible a Fase 13. La comparacion se realizo contra los identificadores disponibles de Fase 12 y la salida completa `RESULTADOS_TEST_ADMINISTRADOR_FASE_13_SALIDA_COMPLETA.txt`. No se corrigieron los fallos historicos ni se eliminaron pruebas.
+
+Fase 13 agrego el permiso `consultar_reportes_generales`, las rutas `/administrador/reportes/` y `/administrador/reportes/exportar/`, y la migracion aditiva 0044. No se modificaron QR, asistencia automatica, produccion, offline, planillas, precios historicos ni inventario.
+
+## Actualizacion Fase 14 - auditoria, historial y configuracion
+
+La suite final descubrio 656 pruebas: 604 aprobadas, 52 fallos y 0 errores. El aumento de siete pruebas corresponde a `pagina.tests_administrador_fase14.py`. Al comparar los identificadores disponibles con Fase 13, el unico identificador adicional fue:
+
+- `pagina.tests_administrador_fase2.AdministradorFase2Tests.test_menu_tiene_modulos_disponibles_y_pendientes_sin_enlaces`
+
+La causa confirmada es una expectativa antigua que exigia que Configuracion siguiera como modulo no implementado. Fase 14 incorpora `/administrador/configuracion/` en modo consulta segura, sin editar settings ni secretos. Se clasifica como expectativa obsoleta y no como regresion funcional o de seguridad. Los otros 51 identificadores se mantienen historicos; no se corrigieron indiscriminadamente ni se eliminaron pruebas.
+
+ACTUALIZACION FASE 15 - INTEGRACION Y VALIDACION FINAL DEL ADMINISTRADOR
+
+Se corrigio exclusivamente la expectativa obsoleta de `pagina.tests_administrador_fase2.AdministradorFase2Tests.test_menu_tiene_modulos_disponibles_y_pendientes_sin_enlaces`: Configuracion ya existe como ruta de consulta (`/administrador/configuracion/`), por lo que la prueba ahora verifica su presencia, el estado `No verificado` y que POST sea rechazado (405). No se habilito escritura de configuracion.
+
+Se agregaron cinco pruebas de integracion en `pagina/tests_administrador_fase15.py`. La suite focal F14/F15 y la prueba corregida aprobo 13/13. La suite general posterior descubrio 661 pruebas: 610 aprobadas, 51 fallos y 0 errores. El unico identificador que habia aumentado la referencia de F14 desaparecio; los 51 identificadores restantes son exactamente los 51 identificadores disponibles en este inventario. No se atribuyo ningun fallo nuevo a Fase 15, no se eliminaron pruebas y no se ampliaron permisos.
+
+La validacion visual queda pendiente porque no hubo navegador compartido. No se generaron capturas ficticias. La preparacion de despliegue queda documentada sin publicar ni conectar con Atlas real.

@@ -1,0 +1,43 @@
+{% extends 'pagina/base.html' %}
+{% load static %}
+{% block titulo %}Mi asistencia · AgroKODIT{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'cartelera/css/asistencia-personal.css' %}">{% endblock %}
+{% block contenido %}
+<section class="asistencia-personal" aria-labelledby="titulo-asistencia-personal">
+    <a class="volver-panel" href="{% url 'panel_cosechero' %}">← Volver a mi panel</a>
+    {% if rol == 'Planillero' %}<a class="volver-panel" href="{% url 'panel_planillero' %}">Volver al panel de planillera</a>{% endif %}
+    <header class="asistencia-cabecera">
+        <div><span class="etiqueta">Consulta personal</span><h1 id="titulo-asistencia-personal">Mi asistencia</h1><p>{{ trabajador.nombre_completo }} · Solo tú puedes ver este calendario.</p></div>
+        <nav class="asistencia-navegacion" aria-label="Navegación del calendario">
+            <a class="boton boton-secundario" href="?mes={{ mes_anterior }}" aria-label="Mes anterior">← <span>Anterior</span></a>
+            <a class="boton" href="?mes={{ mes_actual }}">Mes actual</a>
+            <a class="boton boton-secundario" href="?mes={{ mes_siguiente }}" aria-label="Mes siguiente"><span>Siguiente</span> →</a>
+        </nav>
+    </header>
+    <section class="calendario-tarjeta" aria-labelledby="mes-visible">
+        <h2 id="mes-visible">{{ mes|date:'F Y'|capfirst }}</h2>
+        <p id="calendario-cargando" class="estado-calendario" role="status">Cargando asistencia…</p>
+        {% if calendario_error %}<p class="estado-calendario estado-calendario-error" role="alert">{{ calendario_error }}</p>
+        {% elif not tiene_registros %}<p class="estado-calendario" role="status">No hay registros de asistencia para este mes.</p>{% endif %}
+        <ul class="leyenda-asistencia" aria-label="Estados de asistencia">
+            <li><span class="muestra-estado estado-presente">✓</span> Presente</li>
+            <li><span class="muestra-estado estado-ausente">×</span> Ausente</li>
+            <li><span class="muestra-estado estado-atrasado">⏱</span> Atrasado</li>
+            <li><span class="muestra-estado estado-sin-registro">·</span> Sin registro</li>
+        </ul>
+        <div class="calendario" role="grid" aria-labelledby="mes-visible">
+            <div class="dias-semana" role="row"><span role="columnheader">L</span><span role="columnheader">M</span><span role="columnheader">X</span><span role="columnheader">J</span><span role="columnheader">V</span><span role="columnheader">S</span><span role="columnheader">D</span></div>
+            {% for semana in semanas %}<div class="semana" role="row">
+                {% for dia in semana %}{% if dia %}<button type="button" class="dia estado-{{ dia.estado_codigo }}{% if dia.hoy %} dia-hoy{% endif %}" role="gridcell" aria-label="{{ dia.fecha|date:'j \d\e F \d\e Y' }}: {{ dia.estado }}" data-fecha="{{ dia.fecha|date:'j \d\e F \d\e Y' }}" data-estado="{{ dia.estado }}" data-entrada="{% if dia.registro.entrada %}{{ dia.registro.entrada|time:'H:i' }}{% endif %}" data-observaciones="{% if dia.registro.observaciones %}{{ dia.registro.observaciones }}{% endif %}"><span class="numero-dia">{{ dia.numero }}</span><span class="icono-estado" aria-hidden="true">{{ dia.icono }}</span><span class="texto-estado">{{ dia.estado }}</span></button>{% else %}<span class="dia vacio" aria-hidden="true"></span>{% endif %}{% endfor %}
+            </div>{% endfor %}
+        </div>
+    </section>
+    <p class="nota-asistencia">Los días futuros y los días sin registro no se marcan automáticamente como ausentes.</p>
+</section>
+<dialog id="detalle-asistencia" class="detalle-asistencia" aria-labelledby="detalle-titulo">
+    <button type="button" class="cerrar-detalle" data-cerrar-detalle aria-label="Cerrar">×</button>
+    <span class="etiqueta">Detalle del día</span><h2 id="detalle-titulo"></h2>
+    <dl><div><dt>Estado</dt><dd id="detalle-estado"></dd></div><div id="detalle-entrada-contenedor"><dt>Hora de ingreso</dt><dd id="detalle-entrada"></dd></div><div id="detalle-observaciones-contenedor"><dt>Observaciones</dt><dd id="detalle-observaciones"></dd></div></dl>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{% static 'cartelera/js/asistencia-personal.js' %}" defer></script>{% endblock %}

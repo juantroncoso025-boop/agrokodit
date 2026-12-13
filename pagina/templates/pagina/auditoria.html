@@ -1,0 +1,11 @@
+{% extends 'pagina/base.html' %}
+{% block contenido %}
+<section class="panel-agro">
+    <span class="etiqueta">Administración</span>
+    <h1>Historial de acciones</h1>
+    <div class="tabla-gestion" tabindex="0" role="region" aria-label="Auditoría del sistema">
+        <table><thead><tr><th>Fecha</th><th>Usuario</th><th>Rol</th><th>Acción</th><th>Módulo</th><th>Registro</th><th>Trabajador</th><th>Huerto / cuadrilla</th></tr></thead>
+        <tbody>{% for item in pagina %}<tr><td>{{ item.fecha|date:'d/m/Y H:i:s' }}</td><td>{{ item.usuario.get_username }}</td><td>{{ item.rol }}</td><td>{{ item.accion }}</td><td>{{ item.modulo }}</td><td>{{ item.registro_id|default:'—' }}</td><td>{{ item.trabajador_nombre|default:'—' }}{% if item.rut %}<br>{{ item.rut }}{% endif %}</td><td>{{ item.huerto|default:'—' }}{% if item.cuadrilla %}<br>{{ item.cuadrilla }}{% endif %}</td></tr>{% empty %}<tr><td colspan="8">No hay acciones auditadas.</td></tr>{% endfor %}</tbody></table>
+    </div>
+</section>
+{% endblock %}

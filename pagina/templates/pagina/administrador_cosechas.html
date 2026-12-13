@@ -1,0 +1,36 @@
+{% extends 'pagina/base.html' %}
+{% block title %}Cosechas | Administrador{% endblock %}
+{% block content %}
+<main class="container">
+  <h1>Gestión de cosechas</h1>
+  <p><a href="{% url 'panel_administrador' %}">Panel administrativo</a> · <a href="{% url 'administrador_cosecha_registrar' %}">Registrar cosecha</a> · <a href="{% url 'administrador_cosecha_variedades' %}">Variedades</a></p>
+  <form method="get" class="filtros">{{ formulario.as_p }}<button type="submit">Aplicar filtros</button></form>
+  <p>Período: {{ desde }} a {{ hasta }}. Capachos se contabilizan exclusivamente desde EntregaCapacho; kilos y bines desde Cosecha.</p>
+  <section class="grid indicadores" aria-label="Indicadores">
+    <article><strong>{{ capachos_total }}</strong><span>Capachos</span></article>
+    <article><strong>{{ kilos_total }}</strong><span>Kilos</span></article>
+    <article><strong>{{ bins_total }}</strong><span>Bines</span></article>
+    <article><strong>{{ cosecheros }}</strong><span>Cosecheros</span></article>
+    <article><strong>{{ huertos }}</strong><span>Huertos</span></article>
+    <article><strong>{{ cuadrillas }}</strong><span>Cuadrillas</span></article>
+    <article><strong>{{ planilleras }}</strong><span>Planilleras</span></article>
+    <article><strong>{{ variedades }}</strong><span>Variedades</span></article>
+    <article><strong>{{ planillas_abiertas }}</strong><span>Planillas abiertas</span></article>
+    <article><strong>{{ planillas_cerradas }}</strong><span>Planillas cerradas</span></article>
+    <article><strong>{{ corregidos }}</strong><span>Registros corregidos</span></article>
+  </section>
+  <nav aria-label="Exportaciones"><a href="{% url 'administrador_cosecha_reporte' %}?{{ parametros }}&formato=csv">CSV</a> · <a href="{% url 'administrador_cosecha_reporte' %}?{{ parametros }}&formato=xlsx">XLSX</a> · <a href="{% url 'administrador_cosecha_reporte' %}?{{ parametros }}&formato=pdf">PDF</a></nav>
+  <h2>Producción por día</h2>
+  <div class="grafico-local" role="img" aria-label="Producción por día">
+    {% for dia in produccion_por_dia %}<span title="{{ dia.planilla__fecha }}: {{ dia.kilos|default:'0' }} kg, {{ dia.bins|default:'0' }} bins" style="height:{{ dia.kilos|default:0 }}px"></span>{% empty %}<p>Sin datos para graficar.</p>{% endfor %}
+  </div>
+  <h2>Cosechas</h2>
+  {% if pagina.object_list %}<div class="table-responsive"><table><thead><tr><th>Fecha</th><th>Trabajador</th><th>RUT</th><th>Planilla</th><th>Huerto</th><th>Variedad</th><th>Cajas</th><th>Bines</th><th>Kilos</th><th>Origen</th><th>Estado</th><th></th></tr></thead><tbody>
+  {% for c in pagina %}<tr><td>{{ c.planilla.fecha }}</td><td>{{ c.trabajador.nombre_completo }}</td><td>{{ c.trabajador.rut }}</td><td>{{ c.planilla.cuartel }}</td><td>{{ c.huerto|default:c.planilla.huerto }}</td><td>{{ c.variedad|default:c.fruta }}</td><td>{{ c.cajas }}</td><td>{{ c.bins }}</td><td>{{ c.kilos }}</td><td>{{ c.get_origen_display }}</td><td>{{ c.get_estado_display }}</td><td><a href="{% url 'administrador_cosecha_detalle' c.pk %}">Detalle</a>{% if not c.planilla.cerrada %} · <a href="{% url 'administrador_cosecha_corregir' c.pk %}">Corregir</a>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<p>No hay cosechas autorizadas en el período.</p>{% endif %}
+  <nav aria-label="Paginación">{% if pagina.has_previous %}<a href="?{{ parametros }}&page={{ pagina.previous_page_number }}">Anterior</a>{% endif %} Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} {% if pagina.has_next %}<a href="?{{ parametros }}&page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}</nav>
+  <h2>Capachos consultados</h2>
+  {% if capachos %}<table><thead><tr><th>Fecha y hora</th><th>Trabajador</th><th>Cantidad</th><th>Planilla</th></tr></thead><tbody>{% for e in capachos %}<tr><td>{{ e.registrada_en }}</td><td>{{ e.trabajador.nombre_completo }}</td><td>{{ e.cantidad }}</td><td>{{ e.planilla|default:'Sin planilla' }}</td></tr>{% endfor %}</tbody></table>{% else %}<p>No hay entregas de capachos para los filtros.</p>{% endif %}
+  <p class="notice">El registro administrativo de capachos permanece bloqueado: el flujo existente puede activar asistencia automática y debe conservarse sin duplicación.</p>
+</main>
+{% endblock %}

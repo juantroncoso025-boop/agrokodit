@@ -1,0 +1,34 @@
+{% extends 'pagina/base.html' %}
+{% load identificadores %}
+{% block titulo %}Ganancias · AgroKODIT{% endblock %}
+{% block contenido %}
+<div class="panel-agro">
+    <a class="volver-panel" href="{% url 'panel' %}">← Mi panel</a>
+    <span class="etiqueta">{{ rol }}</span><h1>Ganancias por trabajador</h1>
+    <p>Pago por la fruta cosechada: cantidad × tarifa de la unidad elegida. Importes en pesos chilenos, redondeados al peso por cosecha.</p>
+    {% if gestiona_precios %}<p><a class="boton" href="{% url 'ganancias_empresa' %}">Ganancias de la empresa, ventas y gastos</a></p>{% endif %}
+    <dl class="resumen-panel">{% for etiqueta, valor in resumen %}<div><dt>{{ etiqueta }}</dt><dd>{{ valor }}</dd></div>{% endfor %}</dl>
+    <form method="get" class="formulario-operativo filtros-reporte">{{ filtro.as_p }}<button type="submit" class="boton">Filtrar</button> <a href="{% url 'ganancias' %}">Este mes</a></form>
+    <div class="acciones-modulo">{% if gestiona_precios %}<a class="boton" href="{% url 'precios_frutas' %}">Precios de frutas</a>{% endif %}{% if crear %}<a class="boton" href="{{ crear }}">Registrar cosecha</a>{% endif %}<a class="boton" href="{{ exportar }}">Descargar CSV</a></div>
+    {% if sin_tarifa %}<p role="note">Hay {{ sin_tarifa }} cosecha{{ sin_tarifa|pluralize }} sin tarifa. Su pago está pendiente de calcular y no se suma al total.</p>{% endif %}
+    <h2>Total por trabajador</h2>
+    <div class="tabla-gestion" tabindex="0" role="region" aria-label="Ganancias por trabajador">
+        <table><thead><tr><th scope="col">Trabajador</th><th scope="col">Pago calculado (CLP)</th><th scope="col">Cosechas sin tarifa</th></tr></thead>
+        <tbody>{% for grupo in por_trabajador %}<tr><td>{{ grupo.trabajador }}</td><td>{{ grupo.total|pesos }}</td><td>{{ grupo.sin_tarifa }}</td></tr>{% empty %}<tr><td colspan="3">No hay cosechas para estos filtros.</td></tr>{% endfor %}</tbody></table>
+    </div>
+    <h2>Detalle de cosechas</h2>
+    <div class="tabla-gestion" tabindex="0" role="region" aria-label="Detalle de pagos por cosecha">
+        <table><thead><tr><th scope="col">Fecha</th><th scope="col">Trabajador</th><th scope="col">Fruta</th><th scope="col">Cantidad</th><th scope="col">Unidad</th><th scope="col">Tarifa (CLP)</th><th scope="col">Ganancia (CLP)</th><th scope="col">Acciones</th></tr></thead>
+        <tbody>{% for fila in filas %}{% with cosecha=fila.cosecha %}<tr>
+            <td>{{ cosecha.planilla.fecha|date:'d/m/Y' }}</td><td>{{ cosecha.trabajador }}</td><td>{{ cosecha.fruta|default:'Sin indicar' }}</td>
+            <td>{{ cosecha.cantidad_pago }}</td><td>{{ cosecha.get_unidad_pago_display }}</td><td>{{ cosecha.tarifa|pesos }}</td><td>{{ cosecha.ganancia|pesos }}</td>
+            <td>{% if fila.editar %}<a href="{{ fila.editar }}">Editar cosecha / tarifa</a>{% else %}Consulta{% endif %}</td>
+        </tr>{% endwith %}{% empty %}<tr><td colspan="8">No hay cosechas para estos filtros.</td></tr>{% endfor %}</tbody></table>
+    </div>
+    {% if pagina.has_other_pages %}<nav class="indice-panel" aria-label="Páginas de ganancias">
+        {% if pagina.has_previous %}<a href="?{{ parametros }}&amp;page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+        <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+        {% if pagina.has_next %}<a href="?{{ parametros }}&amp;page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+    </nav>{% endif %}
+</div>
+{% endblock %}

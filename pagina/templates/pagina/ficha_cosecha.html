@@ -1,0 +1,39 @@
+{% extends 'pagina/base.html' %}{% load static identificadores %}
+{% block titulo %}Cosecha y QR | AgroKODIT{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'cartelera/css/asistencia-qr.css' %}">{% endblock %}
+{% block contenido %}
+<div class="panel-agro ficha-qr">
+    <a class="volver-panel" href="{% url 'lista_modulo' 'cosechas' %}">← Cosechas</a>
+    <span class="etiqueta">Producción</span><h1>Cosecha de {{ cosecha.trabajador.nombre_completo }}</h1>
+    <p>{{ cosecha.planilla.fecha|date:'d/m/Y' }} · {{ cosecha.planilla.cuartel }}</p>
+    <p>Predio: {{ cosecha.predio|default:'Sin informar' }} · Huerto: {{ cosecha.huerto|default:'Sin informar' }}</p>
+    <p>Hora de registro: {{ cosecha.registrada_en|date:'H:i:s'|default:'Sin hora original' }} · Chile · Estado: {{ cosecha.get_estado_display }}</p>
+    <p>Responsable: {{ cosecha.registrada_por.get_full_name|default:cosecha.registrada_por.username }}</p>
+    <dl class="resumen-panel">
+        <div><dt>Cajas</dt><dd>{{ cosecha.cajas }}</dd></div>
+        <div><dt>Bins</dt><dd>{{ cosecha.bins }}</dd></div>
+        <div><dt>Kilos</dt><dd>{{ cosecha.kilos }}</dd></div>
+        <div><dt>Fruta</dt><dd>{{ cosecha.fruta|default:'Sin indicar' }}</dd></div>
+        {% if consulta_precios %}<div><dt>Precio usado (CLP/kg)</dt><dd>{% if cosecha.precio_kilo_produccion is not None %}{{ cosecha.precio_kilo_produccion|pesos }}{% else %}Precio pendiente de configuración{% endif %}</dd></div>
+        <div><dt>Valor de producción (CLP)</dt><dd>{% if cosecha.valor_produccion is not None %}{{ cosecha.valor_produccion|pesos }}{% else %}Precio pendiente de configuración{% endif %}</dd></div>{% endif %}
+        {% if cosecha.tarifa is not None %}<div><dt>Pago laboral registrado (CLP)</dt><dd>{{ ganancia }}</dd></div>{% endif %}
+    </dl>
+    {% if consulta_precios %}<p>El valor de producción se calcula con el precio guardado al registrar la cosecha. No corresponde al sueldo del trabajador.</p>{% endif %}
+    {% if cosecha.observaciones %}<p>{{ cosecha.observaciones }}</p>{% endif %}
+    {% if editar %}<p><a class="boton" href="{{ editar }}">Corregir cosecha</a></p>{% endif %}
+    <section aria-labelledby="titulo-historial-cosecha">
+        <h2 id="titulo-historial-cosecha">Historial de modificaciones</h2>
+        {% for movimiento in movimientos %}<article>
+            <h3>{{ movimiento.fecha|date:'d/m/Y H:i:s' }} · {{ movimiento.responsable.get_full_name|default:movimiento.responsable.username }}</h3>
+            <p>{% if movimiento.accion == 'qr_crear' %}Registro mediante QR{% elif movimiento.accion == 'manual_crear' %}Registro manual{% else %}Corrección autorizada{% endif %}</p>
+            <ul>{% for campo, cambio in movimiento.cambios.items %}<li>{{ campo }}: {{ cambio.antes|default:'—' }} → {{ cambio.despues }}</li>{% endfor %}</ul>
+        </article>{% empty %}<p>Registro anterior a la activación del historial. Sus datos se conservan.</p>{% endfor %}
+    </section>
+    <section class="tarjeta-qr" aria-labelledby="titulo-qr">
+        <h2 id="titulo-qr">Código QR de esta cosecha</h2>
+        <img class="imagen-qr" src="{% url 'imagen_qr_cosecha' cosecha.pk %}" alt="Código QR de esta cosecha" width="320" height="320">
+        <p>El encargado puede escanear este código para consultar el registro. Para ingresar otra cosecha, utiliza el QR personal del cosechador.</p>
+        <p><a href="{% url 'imagen_qr_cosecha' cosecha.pk %}" download="cosecha-{{ cosecha.pk }}.svg">Descargar QR de cosecha</a></p>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'pagina/recuperacion_base.html' %}
+{% block titulo_recuperacion %}Revisa tu correo{% endblock %}
+{% block contenido_recuperacion %}
+<p role="status">Si el correo está asociado a una cuenta habilitada, recibirás un enlace para crear una contraseña nueva. Revisa también la carpeta de correo no deseado.</p>
+<p>Si no recibes las instrucciones, contacta al administrador para revisar el correo registrado de tu cuenta.</p>
+<a href="{% url 'login' %}" class="boton">Volver a iniciar sesión</a>
+{% endblock %}

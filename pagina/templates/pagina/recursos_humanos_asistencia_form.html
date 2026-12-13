@@ -1,0 +1,4 @@
+{% extends 'pagina/base.html' %}{% load static %}
+{% block titulo %}{{ titulo|default:'Registrar asistencia' }} | Recursos Humanos{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'cartelera/css/recursos-humanos-asistencia.css' %}">{% endblock %}
+{% block contenido %}<div class="panel-agro rh-asistencia"><a class="volver-panel" href="{% url 'rrhh_asistencia_panel' %}">← Asistencia</a><h1>{{ titulo|default:'Registrar asistencia' }}</h1><p>Las horas deben ser informadas; el sistema no las inventa. Una fecha y trabajador solo pueden tener un registro.</p><form method="post" class="formulario-operativo">{% csrf_token %}{{ form.as_p }}<button class="boton" type="submit">Guardar</button></form></div>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'pagina/base.html' %}
+{% block contenido %}
+<div class="panel-agro">
+    <a class="volver-panel" href="{% url 'lista_modulo' 'asistencias' %}">← Asistencia</a>
+    <span class="etiqueta">Historial de asistencia</span><h1>{{ asistencia.trabajador.nombre_completo }}</h1>
+    <p>{{ asistencia.fecha }} · {{ asistencia.get_estado_display }} · {{ asistencia.estado_atlas }}</p>
+    <p>Entrada: {{ asistencia.entrada|default:'—' }} · Salida: {{ asistencia.salida|default:'—' }}</p>
+    {% for movimiento in movimientos %}
+    <article class="movimiento-historial"><h2>{{ movimiento.accion }}</h2><p>{{ movimiento.fecha }} · {{ movimiento.responsable }}</p>
+        <dl>{% for campo, cambio in movimiento.cambios.items %}<dt>{{ campo }}</dt><dd>{{ cambio.antes|default:'—' }} → {{ cambio.despues|default:'—' }}</dd>{% endfor %}</dl>
+    </article>
+    {% empty %}<p>Registro anterior a la incorporación del historial de asistencia.</p>{% endfor %}
+</div>
+{% endblock %}

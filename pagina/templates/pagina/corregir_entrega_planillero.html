@@ -1,0 +1,2 @@
+{% extends 'pagina/base.html' %}
+{% block contenido %}<div class="panel-agro"><a class="volver-panel" href="{{ volver }}">← Volver</a><h1>Corregir entrega</h1><p>{{ cosecha.trabajador.nombre_completo }} · {{ cosecha.trabajador.rut }}. El registro anterior se conservará en el historial de auditoría.</p><form method="post">{% csrf_token %}{{ formulario.as_p }}<button class="boton" type="submit">Guardar corrección</button></form></div>{% endblock %}

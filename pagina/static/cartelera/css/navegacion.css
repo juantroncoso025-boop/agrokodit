@@ -1,0 +1,73 @@
+/* Cabecera compartida por las páginas de AgroKODIT. */
+.cabecera-agrokodit {
+    --nav-fondo: #eef6e9;
+    --nav-texto: #59665b;
+    --nav-acento: #315d3f;
+    --nav-borde: #d7ded2;
+    --nav-suave: #d9e9d1;
+    --nav-foco: #a87517;
+    position: sticky; top: 0; z-index: 30; flex-shrink: 0;
+    width: 100%; color: var(--nav-texto); background: var(--nav-fondo);
+    border-bottom: 1px solid var(--nav-borde);
+    font: 16px/1.65 'Segoe UI', system-ui, sans-serif;
+}
+:root[data-tema='oscuro'] .cabecera-agrokodit {
+    --nav-fondo: #171b16; --nav-texto: #b8c1b6; --nav-acento: #afd2a5;
+    --nav-borde: #343b32; --nav-suave: #232a20; --nav-foco: #e5cd94;
+    color-scheme: dark;
+}
+.cabecera-agrokodit, .cabecera-agrokodit * { box-sizing: border-box; }
+.cabecera-agrokodit .barra-navegacion { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px clamp(12px, 1.4vw, 24px); width: 100%; min-height: 84px; margin: 0; padding: 12px clamp(16px, 2.5vw, 48px); }
+.cabecera-agrokodit a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 12px; border-radius: 5px; color: var(--nav-texto); font-size: .83em; font-weight: 600; text-decoration: none; text-transform: none; }
+.cabecera-agrokodit a:hover { color: var(--nav-acento); background: var(--nav-suave); }
+.cabecera-agrokodit :where(a, button, summary):focus-visible { outline: 3px solid var(--nav-foco); outline-offset: 3px; }
+.cabecera-agrokodit .marca { flex: 0 0 auto; justify-self: start; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--nav-acento); font-size: 1.85em; font-weight: 850; letter-spacing: -.065em; white-space: nowrap; transform-origin: left center; transition: transform 0.3s ease; }
+.cabecera-agrokodit .marca:hover { background: transparent; transform: scale(1.1); }
+.cabecera-agrokodit .nav-enlaces { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; width: 100%; padding: 0; border: 0; }
+.cabecera-agrokodit .nav-enlaces > a { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.cabecera-agrokodit .nav-menu { min-width: 0; justify-self: end; }
+.cabecera-agrokodit .nav-desplegar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 12px; border-radius: 5px; color: var(--nav-acento); font-size: .85em; font-weight: 650; list-style: none; cursor: pointer; }
+.cabecera-agrokodit .nav-desplegar::-webkit-details-marker { display: none; }
+.cabecera-agrokodit .nav-desplegar:hover, .cabecera-agrokodit .nav-menu[open] > .nav-desplegar { background: var(--nav-suave); }
+.cabecera-agrokodit .nav-desplegar svg { width: 20px; height: 20px; }
+.cabecera-agrokodit .nav-menu .nav-enlaces { position: absolute; top: 100%; right: clamp(16px, 2.5vw, 48px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; width: min(900px, calc(100% - 32px)); max-height: 70vh; max-height: 70svh; padding: 16px; overflow-y: auto; background: var(--nav-fondo); border-radius: 0 0 8px 8px; box-shadow: 0 14px 24px #00000030; }
+@media (min-width: 492px) {
+    /* Conserva las posiciones anteriores al mover privacidad al final del menú.
+       En una sola columna se muestra la lista seguida, sin espacios vacíos. */
+    .cabecera-agrokodit .nav-menu .nav-enlaces::before { content: ''; grid-row: 1; grid-column: 2; }
+}
+.cabecera-agrokodit .enlace-seccion { gap: 8px; border: 1px solid transparent; border-radius: 999px; transition: background .2s, color .2s; }
+.cabecera-agrokodit .enlace-seccion::before { content: ''; width: 7px; height: 7px; flex-shrink: 0; border-radius: 50%; background: var(--nav-acento); opacity: 0; }
+.cabecera-agrokodit .enlace-seccion.seccion-activa { color: var(--nav-acento); background: var(--nav-suave); }
+.cabecera-agrokodit .seccion-activa::before { opacity: 1; }
+.cabecera-agrokodit .nav-acciones { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; margin: 0; white-space: nowrap; }
+.cabecera-agrokodit .nav-acciones form { display: flex; margin: 0; }
+.cabecera-agrokodit .boton { justify-content: center; min-height: 44px; margin: 0; padding: 10px 16px; border: 1px solid #173f2c; border-radius: 5px; color: #fff; background: #173f2c; font: 700 .82em/1.4 'Segoe UI', system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.cabecera-agrokodit .boton:hover { color: #fff; background: #2d6041; border-color: #2d6041; transform: none; }
+.cabecera-agrokodit .boton.salir { color: var(--nav-acento); background: transparent; border-color: var(--nav-borde); }
+.cabecera-agrokodit .boton.salir:hover { background: var(--nav-suave); border-color: var(--nav-acento); }
+.cabecera-agrokodit .cambiar-tema { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; margin: 0; padding: 10px; border: 1px solid var(--nav-borde); border-radius: 50%; color: var(--nav-acento); background: var(--nav-fondo); cursor: pointer; }
+.cabecera-agrokodit .cambiar-tema[hidden] { display: none; }
+.cabecera-agrokodit .cambiar-tema:hover { background: var(--nav-suave); }
+.cabecera-agrokodit .icono-tema { display: inline-flex; width: 20px; height: 20px; }
+.cabecera-agrokodit .icono-tema svg { width: 100%; height: 100%; }
+.cabecera-agrokodit .icono-sol, :root[data-tema='oscuro'] .cabecera-agrokodit .icono-luna { display: none; }
+:root[data-tema='oscuro'] .cabecera-agrokodit .icono-sol { display: block; }
+@media (max-width: 960px) {
+    .cabecera-agrokodit .marca { font-size: 1.45em; }
+}
+@media (max-width: 760px) {
+    .cabecera-agrokodit .barra-navegacion { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; min-height: 0; }
+    .cabecera-agrokodit .marca { grid-column: 1; grid-row: 1; font-size: 1.4em; }
+    .cabecera-agrokodit .nav-acciones { grid-column: 2; grid-row: 1; gap: 8px; }
+    .cabecera-agrokodit .nav-enlaces { grid-column: 1 / -1; grid-row: 2; }
+    .cabecera-agrokodit .nav-menu { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }
+}
+@media (max-width: 400px) {
+    .cabecera-agrokodit .barra-navegacion { padding-inline: 12px; gap: 8px; }
+    .cabecera-agrokodit .marca { font-size: 1.1em; }
+    .cabecera-agrokodit .nav-acciones { gap: 6px; }
+    .cabecera-agrokodit .boton { padding-inline: 8px; font-size: .72em; }
+    .cabecera-agrokodit .nav-menu .nav-enlaces { right: 12px; width: calc(100% - 24px); grid-template-columns: minmax(0, 1fr); }
+}
+@media print { .cabecera-agrokodit { display: none; } }

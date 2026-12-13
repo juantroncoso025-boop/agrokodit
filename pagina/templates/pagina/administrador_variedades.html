@@ -1,0 +1,3 @@
+{% extends 'pagina/base.html' %}
+{% block title %}Variedades | Administrador{% endblock %}
+{% block content %}<main class="container"><h1>Variedades</h1><p><a href="{% url 'administrador_cosechas' %}">Volver a cosechas</a></p><p>Consulta administrativa. La creación descriptiva reutiliza el servicio existente; no se eliminan variedades utilizadas ni se gestionan precios desde aquí.</p><ul>{% for variedad in variedades %}<li>{{ variedad.nombre }}</li>{% empty %}<li>No hay variedades registradas.</li>{% endfor %}</ul></main>{% endblock %}

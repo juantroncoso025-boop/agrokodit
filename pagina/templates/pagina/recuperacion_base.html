@@ -1,0 +1,11 @@
+{% extends 'pagina/base.html' %}
+{% load static %}
+{% block titulo %}Recuperar contraseña | AgroKODIT{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'cartelera/css/recuperacion.css' %}">{% endblock %}
+{% block contenido %}
+<section class="login recuperacion" aria-labelledby="titulo-recuperacion">
+    <a href="{% url 'inicio' %}" class="marca-recuperacion">AgroKODIT</a>
+    <h1 id="titulo-recuperacion">{% block titulo_recuperacion %}Recuperar contraseña{% endblock %}</h1>
+    {% block contenido_recuperacion %}{% endblock %}
+</section>
+{% endblock %}

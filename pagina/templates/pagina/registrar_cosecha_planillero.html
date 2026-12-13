@@ -1,0 +1,33 @@
+{% extends 'pagina/base.html' %}{% load static %}
+{% block titulo %}Registrar cosecha | AgroKODIT{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'cartelera/css/capachos.css' %}">{% endblock %}
+{% block contenido %}
+<div class="panel-agro" id="aplicacion-cosecha-planillera" data-buscar="{% url 'buscar_trabajador_cosecha_planillero' %}">
+    <a class="volver-panel" href="{{ volver }}">← Volver al panel</a>
+    <span class="etiqueta">Producción</span><h1>Registrar cosecha</h1>
+    {% if messages %}{% for message in messages %}<p class="estado-calendario" role="status">{{ message }}</p>{% endfor %}{% endif %}
+    {% if bloqueado %}
+    <div class="aviso-panel" role="alert"><strong>No tienes un huerto asignado.</strong><p>RR. HH. o Gerencia debe corregir tu asignación antes de registrar cosechas.</p></div>
+    {% else %}
+    <p>Huerto asignado: <strong id="huerto-planillera">{{ huerto }}</strong> <span>(solo lectura)</span></p>
+    <form id="form-cosecha-planillera" method="post" action="{% url 'guardar_cosecha_planillero' %}" class="formulario-operativo">
+        {% csrf_token %}{{ formulario.non_field_errors }}{{ formulario.solicitud }}
+        <label for="buscar-trabajador-cosecha">Buscar trabajador por RUT, nombre o apellido</label>
+        <input id="buscar-trabajador-cosecha" type="search" autocomplete="off" placeholder="RUT, nombre o apellido" aria-controls="resultados-trabajadores-cosecha">
+        <div id="resultados-trabajadores-cosecha" role="listbox" aria-label="Coincidencias de trabajadores"></div>
+        <p id="trabajador-seleccionado-cosecha" role="status">Selecciona explícitamente un trabajador.</p>
+        <div hidden>{{ formulario.trabajador }}</div>
+        <div class="campos-trabajador">
+            <div class="campo-formulario">{{ formulario.capachos.errors }}{{ formulario.capachos.label_tag }}{{ formulario.capachos }}</div>
+            <div class="campo-formulario">{{ formulario.cajas.errors }}{{ formulario.cajas.label_tag }}{{ formulario.cajas }}</div>
+            <div class="campo-formulario">{{ formulario.kilos.errors }}{{ formulario.kilos.label_tag }}{{ formulario.kilos }}</div>
+            <div class="campo-formulario">{{ formulario.bins.errors }}{{ formulario.bins.label_tag }}{{ formulario.bins }}</div>
+        </div>
+        <div class="campo-formulario">{{ formulario.observaciones.errors }}{{ formulario.observaciones.label_tag }}{{ formulario.observaciones }}</div>
+        <div class="acciones-modulo"><button class="boton" type="submit">Guardar entrega</button>{% if planilla_hoy %}<a class="boton" href="{% url 'planilla_hoy_planillero' %}">Ver planilla de hoy</a>{% endif %}</div>
+    </form>
+    {% endif %}
+    <p id="estado-busqueda-cosecha" role="status" aria-live="polite"></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'cartelera/js/planillero-cosecha.js' %}" defer></script>{% endblock %}

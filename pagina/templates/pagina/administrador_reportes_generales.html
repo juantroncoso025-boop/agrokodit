@@ -1,0 +1,26 @@
+{% extends 'pagina/panel_rol.html' %}
+{% block nombre_rol %}Administrador{% endblock %}
+{% block titulo_panel %}Reportes generales{% endblock %}
+{% block descripcion_panel %}Consultas autorizadas sobre datos persistidos; tablas, indicadores y gráfico usan el mismo filtro.{% endblock %}
+{% block funciones_panel %}
+<form method="get" class="filtros-reportes">
+    <label>Reporte <select name="reporte">{% for codigo,nombre in reportes %}<option value="{{ codigo }}"{% if reporte == codigo %} selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label>
+    <label>Desde <input type="date" name="desde" value="{{ filtros.desde|default:'' }}"></label>
+    <label>Hasta <input type="date" name="hasta" value="{{ filtros.hasta|default:'' }}"></label>
+    <label>Período <select name="periodo"><option value="">Personalizado</option><option value="dia">Día</option><option value="semana">Semana</option><option value="mes">Mes</option></select></label>
+    <label>Trabajador/RUT <input name="q" value="{{ filtros.q|default:'' }}" maxlength="120"></label>
+    <button type="submit">Consultar</button>
+</form>
+{% if error %}<p class="mensaje-error">{{ error }}</p>{% endif %}
+{% if titulo_reporte %}
+<p>Período acreditado: <strong>{{ desde|date:'Y-m-d' }}</strong> a <strong>{{ hasta|date:'Y-m-d' }}</strong>. Los registros sin denominador suficiente se muestran como N/D.</p>
+<section class="tarjetas-indicadores">{% for nombre,valor,unidad in indicadores %}<article><strong>{{ valor }}</strong><span>{{ nombre }}</span><small>{{ unidad }}</small></article>{% endfor %}</section>
+<section aria-labelledby="grafico-titulo"><h2 id="grafico-titulo">Visualización local</h2><canvas id="grafico-reporte" width="900" height="280" aria-label="Gráfico del reporte"></canvas></section>
+<p><a class="boton" href="{% url 'administrador_reportes_generales_exportar' %}?reporte={{ reporte }}&formato=pdf&desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}">PDF</a> <a class="boton" href="{% url 'administrador_reportes_generales_exportar' %}?reporte={{ reporte }}&formato=xlsx&desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}">Excel XLSX</a> <a class="boton" href="{% url 'administrador_reportes_generales_exportar' %}?reporte={{ reporte }}&formato=csv&desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}">CSV</a></p>
+<div class="tabla-responsive"><table><caption>{{ titulo_reporte }} — {{ pagina.paginator.count }} registros</caption><thead><tr>{% for columna in columnas %}<th>{{ columna }}</th>{% endfor %}</tr></thead><tbody>{% for fila in filas %}<tr>{% for valor in fila %}<td>{{ valor }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="20">No hay registros para los filtros aplicados.</td></tr>{% endfor %}</tbody></table></div>
+{% if pagina.has_previous %}<a href="?reporte={{ reporte }}&page={{ pagina.previous_page_number }}">Anterior</a>{% endif %} Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} {% if pagina.has_next %}<a href="?reporte={{ reporte }}&page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+{% endif %}
+{% endblock %}
+{% block scripts %}{{ block.super }}<script>
+(function () { const datos = {{ chart_json|default:'{"labels":[],"values":[]}'|safe }}; const canvas = document.getElementById('grafico-reporte'); if (!canvas || !datos.labels.length) return; const ctx=canvas.getContext('2d'), w=canvas.width, h=canvas.height, max=Math.max(...datos.values.map(Number),1), gap=w/datos.labels.length; ctx.font='14px sans-serif'; datos.labels.forEach((label,i)=>{const value=Number(datos.values[i])||0, bh=(h-60)*value/max, x=i*gap+gap*.15, y=h-35-bh; ctx.fillStyle='#28734a'; ctx.fillRect(x,y,gap*.7,bh); ctx.fillStyle='#173f2c'; ctx.fillText(String(label).slice(0,18),x,h-15); ctx.fillText(String(datos.values[i]),x,y-5);}); })();
+</script>{% endblock %}

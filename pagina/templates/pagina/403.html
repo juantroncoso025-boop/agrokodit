@@ -1,0 +1,10 @@
+{% extends 'pagina/base.html' %} 
+{% block contenido %}
+<section class="tarjeta">
+    <span class="etiqueta">ACCESO RESTRINGIDO - 403</span>
+    <h1>Acceso denegado</h1>
+    <p>Lo sentimos, no tienes permiso para acceder a esta página.</p>
+    <a href="{% url 'inicio' %}" class="boton">Volver al Inicio</a>
+</section>
+
+{% endblock %}

@@ -1,0 +1,10 @@
+<form method="post" action="{{ eliminar_trabajador_url }}" id="confirmar-eliminar-trabajador">
+    {% csrf_token %}<input type="hidden" name="confirmacion" value="eliminar">
+    <h2 id="pregunta-eliminar-trabajador">¿Estás seguro de que deseas eliminar este trabajador?</h2>
+    <p>{{ trabajador.nombre_completo }}</p>
+    <p>Si tiene historial o registros asociados, se impedirá la eliminación y podrás desactivarlo desde el campo «Activo».</p>
+    <div class="acciones-modulo">
+        <button class="boton boton-eliminar" id="si-eliminar-trabajador" type="submit">Sí, eliminar</button>
+        {% if en_dialogo %}<button class="boton salir" id="cancelar-eliminar-trabajador" type="button">Cancelar</button>{% else %}<a class="boton salir" href="{{ volver }}">Cancelar</a>{% endif %}
+    </div>
+</form>

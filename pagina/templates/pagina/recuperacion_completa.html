@@ -1,0 +1,7 @@
+{% extends 'pagina/recuperacion_base.html' %}
+{% block titulo %}Contraseña actualizada | AgroKODIT{% endblock %}
+{% block titulo_recuperacion %}Contraseña actualizada{% endblock %}
+{% block contenido_recuperacion %}
+<p role="status">Tu contraseña se actualizó correctamente. Ya puedes iniciar sesión con tu RUT y la contraseña nueva.</p>
+<a href="{% url 'login' %}" class="boton">Volver a iniciar sesión</a>
+{% endblock %}

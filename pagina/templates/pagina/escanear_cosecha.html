@@ -1,0 +1,46 @@
+{% extends 'pagina/base.html' %}{% load static %}
+{% block titulo %}Escanear cosecha | AgroKODIT{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'cartelera/css/asistencia-qr.css' %}"><link rel="stylesheet" href="{% static 'cartelera/css/precios-frutas.css' %}">{% endblock %}
+{% block contenido %}
+<div class="panel-agro" id="aplicacion-qr" data-modo="cosecha" data-identificar="{% url 'identificar_cosecha_qr' %}" data-registrar="{% url 'registrar_cosecha_qr' %}"{% if consulta_precios %} data-precio="{% url 'consultar_precio_fruta' %}"{% endif %}>
+    <a class="volver-panel" href="{% url 'lista_modulo' 'cosechas' %}">← Cosechas</a>
+    <span class="etiqueta">Producción</span><h1>Escanear QR de cosecha</h1>
+    <p>Escanea el QR personal del cosechador, verifica su identidad e ingresa su producción. También puedes escanear el QR de una cosecha guardada para consultarla.</p>
+    <p id="estado-qr" role="status" aria-live="polite">Pulsa «Abrir cámara» para comenzar.</p>
+    <div class="escaner-qr">
+        <div id="camara-qr" aria-label="Vista de la cámara para escanear QR"></div>
+        <div class="acciones-modulo">
+            <button id="abrir-camara" class="boton" type="button">Abrir cámara</button>
+            <button id="cerrar-camara" class="boton salir" type="button" hidden>Cerrar cámara</button>
+        </div>
+        <label class="cargar-qr" for="archivo-qr">También puedes leer la imagen de un QR</label>
+        <input id="archivo-qr" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+    </div>
+    <form id="confirmar-qr" class="formulario-operativo" hidden>
+        {% csrf_token %}
+        <h2 id="nombre-trabajador-qr"></h2><p id="rol-trabajador-qr"></p>
+        <p id="rut-trabajador-qr"></p>
+        <p><label class="confirmacion-qr"><input id="identidad-qr" type="checkbox" required> Verifiqué la identidad del cosechador.</label></p>
+        {{ formulario.as_p }}
+        {% if consulta_precios %}<aside class="valor-cosecha" aria-live="polite"><p><strong>Precio por kilo:</strong> <span id="precio-kilo-cosecha">Selecciona una variedad</span></p><p><strong>Valor de producción:</strong> <span id="valor-produccion-cosecha">Ingresa la variedad y los kilos</span></p><p>Este valor no es el sueldo del trabajador. El precio vigente se confirma al guardar. <a href="{% url 'precios_frutas' %}">Consultar precios</a></p></aside>{% endif %}
+        <p><strong>Encargado responsable:</strong> {{ responsable }}</p>
+        <p><strong>Hora del servidor:</strong> {{ hora_registro|date:'H:i:s' }} · Chile. La hora definitiva se asigna al confirmar el registro.</p>
+        <button class="boton" type="submit">Registrar cosecha</button>
+    </form>
+    <dialog id="confirmacion-cosecha" class="confirmacion-cosecha" aria-labelledby="titulo-confirmacion-cosecha">
+        <h2 id="titulo-confirmacion-cosecha">Confirmar cosecha</h2>
+        <p id="resumen-confirmacion-cosecha"></p>
+        <p>Responsable: {{ responsable }}. Revisa los kilos antes de guardar.</p>
+        <div class="acciones-modulo"><button class="boton" id="guardar-cosecha-confirmada" type="button">Confirmar y guardar cosecha</button><button class="boton salir" id="cancelar-cosecha" type="button">Volver al formulario</button></div>
+    </dialog>
+    <div id="resultado-qr" class="resultado-qr" hidden>
+        <h2>Cosecha registrada correctamente</h2><p id="detalle-resultado-qr"></p>
+        <p><a class="boton" id="ver-cosecha-qr">Ver cosecha y su código QR</a></p>
+        <button class="boton" id="escanear-otro" type="button">Escanear otro QR</button>
+    </div>
+    <button class="boton" id="reintentar-qr" type="button" hidden>Reintentar la misma cosecha</button>
+    <p class="ayuda-qr">La cámara necesita permiso del navegador y una dirección HTTPS o localhost. Si no está disponible, selecciona una imagen del código QR.</p>
+    <noscript><p>Activa JavaScript para usar el escáner de códigos QR.</p></noscript>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'cartelera/js/vendor/html5-qrcode-2.3.8.min.js' %}" defer></script>{% if consulta_precios %}<script src="{% static 'cartelera/js/precio-cosecha.js' %}" defer></script>{% endif %}<script src="{% static 'cartelera/js/asistencia-qr.js' %}?v=4" defer></script>{% endblock %}

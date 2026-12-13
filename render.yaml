@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: agrokodit
+    runtime: python
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput --settings=config.settings_production
+    startCommand: gunicorn config.wsgi:application --workers 2 --timeout 120
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings_production
+      - key: AGROKODIT_SECRET_KEY
+        sync: false
+      - key: AGROKODIT_ALLOWED_HOSTS
+        sync: false
+      - key: AGROKODIT_CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: AGROKODIT_DATABASE_ENGINE
+        value: atlas
+      - key: AGROKODIT_MONGODB_URI
+        sync: false
+      - key: AGROKODIT_MONGODB_DATABASE
+        sync: false

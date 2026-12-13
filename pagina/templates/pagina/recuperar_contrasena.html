@@ -1,0 +1,16 @@
+{% extends 'pagina/recuperacion_base.html' %}
+{% block contenido_recuperacion %}
+<p>Ingresa tu correo electrónico registrado para solicitar la recuperación de tu contraseña.</p>
+{% if not recuperacion_disponible and not form.non_field_errors %}
+<p class="aviso" role="status">La recuperación por correo no está disponible por el momento. Contacta al administrador.</p>
+{% endif %}
+<form method="post" action="{% url 'password_reset' %}">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="errores-recuperacion" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+    {{ form.email }}
+    {% if form.email.errors %}<div class="errores-recuperacion" role="alert">{{ form.email.errors }}</div>{% endif %}
+    <button type="submit" class="boton"{% if not recuperacion_disponible %} disabled{% endif %}>Enviar solicitud</button>
+</form>
+<a href="{% url 'login' %}" class="volver-login">Volver a iniciar sesión</a>
+{% endblock %}

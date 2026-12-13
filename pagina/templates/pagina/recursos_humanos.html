@@ -1,0 +1,64 @@
+{% extends 'pagina/panel_rol.html' %}
+{% block nombre_rol %}{{ rol }}{% endblock %}
+{% block titulo_panel %}Gestión de personas{% endblock %}
+{% block descripcion_panel %}Administra fichas laborales, asistencia e información de tu equipo.{% endblock %}
+{% block indice_panel %}
+<a href="#modulo-trabajadores">Trabajadores</a>
+<a href="#modulo-asistencia">Asistencia</a>
+<a href="#modulo-asignaciones">Asignaciones</a>
+<a href="#modulo-contratos">Contratos</a>
+<a href="#modulo-jornadas">Jornadas laborales</a>
+<a href="#modulo-documentacion">Documentación</a>
+<a href="#modulo-reportes">Reportes</a>
+<a href="#modulo-historial">Historial</a>
+{% endblock %}
+{% block funciones_panel %}
+<section id="modulo-trabajadores" class="modulo-panel tarjeta-modulo">
+    <span class="etiqueta">Módulo 1</span><h3>Trabajadores</h3>
+    <p>Registra, busca y edita fichas laborales. Consulta la ficha y el QR permanente de cada trabajador.</p>
+    <div class="acciones-modulo">
+        <a class="boton" href="{% url 'lista_modulo' 'trabajadores' %}">Consultar trabajadores</a>
+        <a class="registrar-tarjeta" href="{% url 'crear_modulo' 'trabajadores' %}">+ Registrar trabajador</a>
+    </div>
+</section>
+<section id="modulo-asistencia" class="modulo-panel tarjeta-modulo">
+    <span class="etiqueta">Módulo 2</span><h3>Asistencia</h3>
+    <p>Registra y consulta jornadas. El escáner QR de asistencia forma parte de este módulo.</p>
+    <div class="acciones-modulo">
+        <a class="boton" href="{% url 'rrhh_asistencia_panel' %}">Panel de asistencia</a>
+        <a class="boton" href="{% url 'rrhh_asistencia_consulta' %}">Consultar asistencia</a>
+        <a class="boton" href="{% url 'escanear_qr' %}?iniciar=1">Escanear QR</a>
+        <a class="registrar-tarjeta" href="{% url 'rrhh_asistencia_registrar' %}">+ Registrar asistencia</a>
+    </div>
+</section>
+<section id="modulo-asignaciones" class="modulo-panel tarjeta-modulo">
+    <span class="etiqueta">Módulo 3</span><h3>Asignaciones</h3>
+    <p>Gestiona huertos, cuadrillas, planilleras y asignaciones laborales. Los valores anteriores se conservan durante la transición.</p>
+    <div class="acciones-modulo"><a class="boton" href="{% url 'rrhh_asignaciones_panel' %}">Abrir asignaciones</a></div>
+</section>
+<section id="modulo-contratos" class="modulo-panel tarjeta-modulo">
+    <span class="etiqueta">Módulo 4 · Pendiente</span><h3>Contratos</h3>
+    <p>El sistema todavía no tiene modelo ni flujo de contratos laborales.</p>
+</section>
+<div class="acciones-modulo"><a class="boton" href="{% url 'rrhh_contratos_panel' %}">Abrir contratos</a></div>
+<section id="modulo-jornadas" class="modulo-panel tarjeta-modulo">
+    <span class="etiqueta">Módulo 5 · Pendiente</span><h3>Jornadas laborales</h3>
+    <p>La asistencia actual conserva entrada, salida, estado y horas calculadas. La planificación de turnos y jornadas queda pendiente.</p>
+</section>
+<div class="acciones-modulo"><a class="boton" href="{% url 'rrhh_jornadas_panel' %}">Abrir jornadas laborales</a></div>
+<section id="modulo-documentacion" class="modulo-panel tarjeta-modulo">
+    <span class="etiqueta">Módulo 6</span><h3>Documentación</h3>
+    <p>Consulta la normativa y privacidad vigente de AgroKODIT.</p>
+    <div class="acciones-modulo"><a class="boton" href="{% url 'rrhh_documentacion_panel' %}">Abrir expediente documental</a><a class="boton" href="{% url 'normativa' %}">Normativa y privacidad</a></div>
+</section>
+<section id="modulo-reportes" class="modulo-panel tarjeta-modulo">
+    <span class="etiqueta">Módulo 7</span><h3>Reportes</h3>
+    <p>Filtra y descarga reportes de asistencia. Producción y ganancias no forman parte del alcance de Recursos Humanos.</p>
+    <div class="acciones-modulo"><a class="boton" href="{% url 'rrhh_reportes_panel' %}">Abrir Reportes de Recursos Humanos</a></div>
+</section>
+<section id="modulo-historial" class="modulo-panel tarjeta-modulo">
+    <span class="etiqueta">Módulo 8</span><h3>Historial</h3>
+    <p>El historial laboral y el historial de asistencia se consultan desde las fichas y listados autorizados.</p>
+    <div class="acciones-modulo"><a class="boton" href="{% url 'rrhh_historial_panel' %}">Abrir historial laboral</a><a class="boton" href="{% url 'lista_modulo' 'trabajadores' %}">Consultar fichas e historial</a></div>
+</section>
+{% endblock %}

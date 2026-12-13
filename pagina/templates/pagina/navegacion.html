@@ -1,0 +1,41 @@
+<header class="cabecera-agrokodit">
+    <nav class="barra-navegacion" aria-label="Menú principal">
+        <a href="{% url 'inicio' %}" class="marca">AgroKODIT</a>
+        {% if navegacion.desplegable %}
+        <details class="nav-menu">
+            <summary class="nav-desplegar">
+                <span>Menú</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </summary>
+        {% endif %}
+        <div class="nav-enlaces" role="group" aria-label="Opciones de navegación">
+            {% if not user.is_authenticated %}
+            <a href="{% url 'inicio' %}#inicio" class="enlace-seccion{% if navegacion.inicio %} seccion-activa{% endif %}" data-seccion="inicio"{% if navegacion.inicio %} aria-current="location"{% endif %}>Inicio</a>
+            <a href="{% url 'inicio' %}#conoce-agrokodit" class="enlace-seccion" data-seccion="conoce-agrokodit">Qué hacemos</a>
+            <a href="{% url 'normativa' %}" class="enlace-seccion{% if navegacion.privacidad %} seccion-activa{% endif %}"{% if navegacion.inicio %} data-seccion="normativa-privacidad"{% endif %}{% if navegacion.privacidad %} aria-current="page"{% endif %}>Normativa y privacidad</a>
+            {% endif %}
+            {% if user.is_authenticated %}
+            {% for enlace in navegacion.menu %}
+            <a href="{{ enlace.url }}" class="enlace-seccion{% if enlace.activo %} seccion-activa{% endif %}"{% if enlace.activo %} aria-current="page"{% endif %}>{{ enlace.titulo }}</a>
+            {% endfor %}
+            {% endif %}
+        </div>
+        {% if navegacion.desplegable %}</details>{% endif %}
+        <div class="nav-acciones">
+            {% if user.is_authenticated %}
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button class="boton salir" type="submit">Cerrar Sesion</button>
+            </form>
+            {% else %}
+            <a href="{% url 'login' %}" class="boton acceso-sesion" data-abrir-login>Iniciar sesión</a>
+            {% endif %}
+            <button type="button" id="cambiar-tema" class="cambiar-tema" aria-label="Cambiar a modo oscuro" aria-pressed="false" hidden>
+                <span class="icono-tema" aria-hidden="true">
+                    <svg class="icono-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path></svg>
+                    <svg class="icono-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path></svg>
+                </span>
+            </button>
+        </div>
+    </nav>
+</header>

@@ -1,0 +1,3 @@
+{% extends 'pagina/base.html' %}
+{% block titulo %}Documentación | Recursos Humanos{% endblock %}
+{% block contenido %}<div class="panel-agro rh-documentacion"><a class="volver-panel" href="{% url 'rrhh_documentacion_panel' %}">← Documentación</a><h1>{{ titulo }}</h1><p>Los archivos se almacenan de forma privada y no se guardan en el modo offline.</p><form method="post" enctype="multipart/form-data" class="formulario-gestion">{% csrf_token %}{{ form.as_p }}{% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}<button class="boton" type="submit">Guardar</button></form></div>{% endblock %}

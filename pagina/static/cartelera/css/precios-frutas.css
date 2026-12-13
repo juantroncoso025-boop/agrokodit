@@ -1,0 +1,11 @@
+﻿.precios-frutas section { margin-block: 32px; }
+.precios-frutas .formulario-precios { max-width: 720px; }
+.precios-frutas .fecha-precio { font-size: .9rem; }
+.precio-pendiente { display: inline-block; padding: 5px 9px; background: var(--soft); border: 1px solid var(--border); border-radius: 5px; color: var(--muted); font-size: .85rem; }
+.acciones-precio a { display: block; padding-block: 6px; }
+.valor-cosecha { padding: 20px; margin-block: 24px; background: var(--soft); border: 1px solid var(--border); border-radius: 8px; }
+.valor-cosecha p:last-child { margin-bottom: 0; }
+@media (max-width: 600px) {
+    .precios-frutas .acciones-modulo { align-items: stretch; flex-direction: column; }
+    .precios-frutas .tabla-gestion { max-width: 100%; }
+}

@@ -1,0 +1,37 @@
+{% extends 'pagina/base.html' %}{% load static %}
+{% block titulo %}Escanear QR | AgroKODIT{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'cartelera/css/asistencia-qr.css' %}">{% endblock %}
+{% block contenido %}
+<div class="panel-agro" id="aplicacion-qr" data-identificar="{% url 'identificar_qr' %}" data-registrar="{% url 'registrar_qr' %}">
+    <a class="volver-panel" href="{% url 'lista_modulo' 'asistencias' %}">← Asistencia</a>
+    <span class="etiqueta">Control de jornada</span><h1>Escanear QR</h1>
+    <p>Escanea el código del trabajador y verifica su identidad antes de confirmar la entrada o salida. La fecha y hora se toman del servidor y se muestran en horario de Chile.</p>
+    <p id="estado-qr" role="status" aria-live="polite">Pulsa «Abrir cámara» para comenzar.</p>
+    <div class="escaner-qr">
+        <div id="camara-qr" aria-label="Vista de la cámara para escanear QR"></div>
+        <div class="acciones-modulo">
+            <button id="abrir-camara" class="boton" type="button">Abrir cámara</button>
+            <button id="cerrar-camara" class="boton salir" type="button" hidden>Cerrar cámara</button>
+        </div>
+        <label class="cargar-qr" for="archivo-qr">También puedes leer la imagen de un QR</label>
+        <input id="archivo-qr" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+    </div>
+    <form id="confirmar-qr" class="formulario-operativo" hidden>
+        {% csrf_token %}
+        <h2 id="nombre-trabajador-qr"></h2><p id="rol-trabajador-qr"></p><p id="estado-trabajador-qr" role="status"></p>
+        <p><label class="confirmacion-qr"><input id="identidad-qr" type="checkbox" required> Verifiqué que la persona presente es el trabajador identificado.</label></p>
+        <div class="acciones-modulo">
+            <button class="boton" type="submit" name="accion" value="entrada">Registrar entrada</button>
+            <button class="boton salir" type="submit" name="accion" value="salida">Registrar salida</button>
+        </div>
+    </form>
+    <div id="resultado-qr" class="resultado-qr" hidden>
+        <h2>Asistencia registrada correctamente</h2><p id="detalle-resultado-qr"></p>
+        <button class="boton" id="escanear-otro" type="button">Escanear otro QR</button>
+    </div>
+    <button class="boton" id="reintentar-qr" type="button" hidden>Reintentar la misma marcación</button>
+    <p class="ayuda-qr">La cámara necesita permiso del navegador y una dirección HTTPS. En este computador también funciona en localhost. Si la cámara no está disponible, puedes seleccionar una imagen o usar el registro manual de asistencia.</p>
+    <noscript><p>Activa JavaScript para usar el escáner de códigos QR.</p></noscript>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'cartelera/js/vendor/html5-qrcode-2.3.8.min.js' %}" defer></script><script src="{% static 'cartelera/js/asistencia-qr.js' %}" defer></script>{% endblock %}

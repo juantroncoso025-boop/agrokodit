@@ -1,0 +1,6 @@
+# Herramientas opcionales para scripts/verificar_qr_atlas.py.
+-r requirements-atlas.txt
+Pillow==11.3.0
+zxing-cpp==2.3.0
+pypdf>=6,<7
+pypdfium2>=5,<6

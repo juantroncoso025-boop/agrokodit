@@ -1,0 +1,28 @@
+{% extends 'pagina/panel_rol.html' %}
+{% block nombre_rol %}Jefe de cuadrilla{% endblock %}
+{% block titulo_panel %}Mi cuadrilla{% endblock %}
+{% block descripcion_panel %}Trabajadores de las cuadrillas formalmente autorizadas para tu cuenta.{% endblock %}
+{% block volver_panel %}<a class="volver-panel" href="{% url 'panel_jefe' %}">← Volver al panel</a>{% endblock %}
+{% block resumen_panel %}
+<form method="get" class="filtros-panel">
+    <label>Cuadrilla <select name="cuadrilla"><option value="">Todas mis cuadrillas</option>{% for c in cuadrillas %}<option value="{{ c.pk }}" {% if filtros.cuadrilla == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.nombre }} · {{ c.huerto|default:'Sin huerto' }}</option>{% endfor %}</select></label>
+    <label>Fecha <input type="date" name="fecha" value="{{ fecha }}" required></label>
+    <label>Buscar <input type="search" name="q" value="{{ filtros.q }}" placeholder="RUT o nombre"></label>
+    <label>Huerto <select name="huerto"><option value="">Todos</option>{% for id,nombre in huertos %}<option value="{{ id }}" {% if filtros.huerto == id|stringformat:'s' %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label>
+    <label>Rol laboral <select name="rol"><option value="">Todos</option>{% for valor,nombre in roles %}<option value="{{ valor }}" {% if filtros.rol == valor %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label>
+    <label>Planillera <select name="planillera"><option value="">Todas</option>{% for id,nombre in planilleras %}<option value="{{ id }}" {% if filtros.planillera == id|stringformat:'s' %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label>
+    <label>Estado laboral <select name="estado"><option value="">Todos</option><option value="activo" {% if filtros.estado == 'activo' %}selected{% endif %}>Activo</option><option value="inactivo" {% if filtros.estado == 'inactivo' %}selected{% endif %}>Inactivo</option></select></label>
+    <label>Asistencia <select name="asistencia"><option value="">Todas</option>{% for valor,nombre in asistencia_choices %}<option value="{{ valor }}" {% if filtros.asistencia == valor %}selected{% endif %}>{{ nombre }}</option>{% endfor %}<option value="sin_registro" {% if filtros.asistencia == 'sin_registro' %}selected{% endif %}>Sin registro</option><option value="sin_evidencia" {% if filtros.asistencia == 'sin_evidencia' %}selected{% endif %}>Sin evidencia suficiente</option></select></label>
+    <button class="boton" type="submit">Consultar</button>
+</form>
+{% if not cuadrillas %}<p class="estado-vacio">No tienes cuadrillas activas autorizadas.</p>{% endif %}
+<dl class="resumen-panel metricas-panel">{% for titulo,valor in indicadores %}<div><dt>{{ titulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}</dl>
+{% endblock %}
+{% block indice_panel %}<a href="#listado-trabajadores">Listado de trabajadores</a><a href="{% url 'jefe_asistencia' %}?cuadrilla={{ seleccion }}&fecha={{ fecha }}">Asistencia de trabajadores</a><a href="{% url 'jefe_produccion' %}?cuadrilla={{ seleccion }}&fecha={{ fecha }}">Producción</a><a href="{% url 'jefe_tareas' %}?cuadrilla={{ seleccion }}">Tareas laborales</a><a href="{% url 'jefe_incidencias' %}?cuadrilla={{ seleccion }}">Incidencias</a>{% endblock %}
+{% block funciones_panel %}
+<section id="listado-trabajadores" class="modulo-panel tabla-gestion" tabindex="0"><h2>Trabajadores autorizados</h2>
+<table><thead><tr><th>Nombre</th><th>RUT</th><th>Rol laboral</th><th>Huerto</th><th>Cuadrilla</th><th>Planillera</th><th>Estado laboral</th><th>Asistencia {{ fecha }}</th><th>Ficha</th></tr></thead><tbody>
+{% for fila in filas %}<tr><td>{{ fila.trabajador.nombre_completo }}</td><td>{{ fila.trabajador.rut }}</td><td>{{ fila.trabajador.get_rol_laboral_display|default:'Sin rol laboral' }}</td><td>{{ fila.trabajador.huerto|default:'Sin huerto' }}</td><td>{{ fila.trabajador.cuadrilla.nombre }}</td><td>{{ fila.trabajador.planillera.get_full_name|default:fila.trabajador.planillera.username|default:'Sin asignar' }}</td><td>{% if fila.trabajador.activo %}Activo{% else %}Inactivo{% endif %}</td><td>{% if not fila.evidencia %}Sin evidencia suficiente{% elif fila.asistencia %}{{ fila.asistencia|capfirst }}{% else %}Sin registro{% endif %}</td><td><a href="{% url 'jefe_trabajador' fila.trabajador.pk %}?fecha={{ fecha }}">Ver ficha</a> · <a href="{% url 'jefe_asistencia_calendario' fila.trabajador.pk %}">Calendario</a> · <a href="{% url 'jefe_produccion_trabajador' fila.trabajador.pk %}?fecha={{ fecha }}">Producción</a></td></tr>{% empty %}<tr><td colspan="9">No hay trabajadores autorizados para estos filtros.</td></tr>{% endfor %}</tbody></table>
+{% if pagina.has_previous %}<a href="{{ base }}page={{ pagina.previous_page_number }}">Anterior</a>{% endif %} Página {{ pagina.number }} de {{ pagina.paginator.num_pages|default:1 }} {% if pagina.has_next %}<a href="{{ base }}page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+#aplicacion-capachos { max-width: 1180px; }
+#camara-capachos { width: 100%; max-width: 520px; overflow: hidden; border-radius: 8px; }
+#camara-capachos video { max-width: 100%; }
+#form-capachos { max-width: 520px; margin-top: 24px; }
+#form-capachos input { max-width: 240px; }
+#resultado-capachos { max-width: 520px; }
+.lista-cosecheros-capachos, .resumen-planillera { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--border); }
+.lista-cosecheros-capachos input, .resumen-planillera input { display: block; width: min(100%, 520px); min-height: 48px; margin: 8px 0 18px; padding: 12px; border: 1px solid var(--border-strong); border-radius: 5px; color: var(--ink); background: var(--surface); font: inherit; }
+.lista-trabajadores-capachos { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.boton-trabajador-capachos { width: 100%; text-align: left; }
+.resumen-planillera .tabla-gestion { margin-top: 18px; }
+@media (max-width: 600px) {
+    #aplicacion-capachos { padding-inline: 18px; }
+    .lista-trabajadores-capachos { grid-template-columns: 1fr; }
+    #form-capachos input { max-width: none; }
+}

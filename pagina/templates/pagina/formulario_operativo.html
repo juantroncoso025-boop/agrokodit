@@ -1,0 +1,2 @@
+{% extends 'pagina/base.html' %}
+{% block contenido %}<main class="panel-agro"><a href="{% url 'inicio' %}">Volver</a><h1>{{ titulo }}</h1><form method="post" action="{{ action|default:'' }}">{% csrf_token %}{{ form.as_p }}<button type="submit">Guardar</button></form></main>{% endblock %}

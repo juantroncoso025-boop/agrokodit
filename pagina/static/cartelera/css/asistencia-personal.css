@@ -1,0 +1,34 @@
+.asistencia-personal { width: min(1180px, calc(100% - 32px)); margin: 28px auto 64px; }
+.asistencia-cabecera { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin: 28px 0; }
+.asistencia-cabecera h1 { margin: 8px 0; }
+.asistencia-cabecera p { margin-bottom: 0; }
+.asistencia-navegacion { display: flex; gap: 8px; flex-shrink: 0; }
+.boton-secundario { color: var(--accent); background: transparent; border-color: var(--border-strong); }
+.calendario-tarjeta { padding: clamp(20px, 4vw, 40px); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.calendario-tarjeta h2 { margin: 0 0 20px; text-align: center; text-transform: capitalize; }
+.estado-calendario { margin: 0 auto 18px; color: var(--muted); text-align: center; }
+.estado-calendario-error { color: #9b3621; }
+.leyenda-asistencia { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 22px; padding: 0; margin: 0 0 28px; list-style: none; color: var(--muted); font-size: .9rem; }
+.leyenda-asistencia li { display: inline-flex; align-items: center; gap: 7px; }
+.muestra-estado, .dia { border: 1px solid var(--border); }
+.muestra-estado { display: inline-grid; width: 25px; height: 25px; place-items: center; border-radius: 50%; font-weight: 800; }
+.calendario { overflow: hidden; }
+.dias-semana, .semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.dias-semana { margin-bottom: 6px; color: var(--muted); font-size: .78rem; font-weight: 700; text-align: center; text-transform: uppercase; }
+.dia { min-height: 92px; padding: 8px; border-radius: 7px; color: var(--ink); background: var(--soft); text-align: left; cursor: pointer; }
+.dia:hover { border-color: var(--accent); transform: translateY(-1px); }
+.dia-hoy { outline: 3px solid var(--focus); outline-offset: -3px; }
+.numero-dia { display: block; font-weight: 750; }
+.icono-estado { display: block; margin-top: 8px; font-size: 1.25rem; font-weight: 800; }
+.texto-estado { display: block; font-size: .72rem; font-weight: 650; }
+.vacio { visibility: hidden; background: transparent; border-color: transparent; }
+.estado-presente { background: #cfe8d1; border-color: #4a9957; color: #1e6330; }
+.estado-ausente { background: #f5d1d1; border-color: #c25a5a; color: #8a2525; }
+.estado-atrasado { background: #f8e5ae; border-color: #c49829; color: #795b08; }
+.estado-sin-registro { background: var(--soft); border-color: var(--border-strong); color: var(--muted); }
+.nota-asistencia { margin-top: 18px; font-size: .9rem; }
+.detalle-asistencia { width: min(420px, calc(100% - 32px)); padding: 30px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.detalle-asistencia::backdrop { background: #10231899; }
+.detalle-asistencia h2 { margin: 8px 0 20px; }
+.detalle-asistencia dl { margin: 0; }.detalle-asistencia dl div { padding: 12px 0; border-top: 1px solid var(--border); }.detalle-asistencia dt { color: var(--muted); font-size: .8rem; font-weight: 700; }.detalle-asistencia dd { margin: 2px 0 0; }.cerrar-detalle { position: absolute; top: 14px; right: 16px; border: 0; color: var(--muted); background: transparent; font-size: 1.7rem; cursor: pointer; }
+@media (max-width: 680px) { .asistencia-cabecera { align-items: stretch; flex-direction: column; }.asistencia-navegacion { justify-content: space-between; }.asistencia-navegacion .boton { flex: 1; padding-inline: 8px; }.dia { min-height: 72px; padding: 6px; }.texto-estado { overflow: hidden; font-size: .62rem; white-space: nowrap; text-overflow: ellipsis; } }

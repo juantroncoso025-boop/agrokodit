@@ -1,0 +1,26 @@
+{% extends 'pagina/panel_rol.html' %}
+{% block nombre_rol %}Jefe de cuadrilla{% endblock %}
+{% block titulo_panel %}Tareas laborales{% endblock %}
+{% block descripcion_panel %}Gestiona tareas operativas de tus cuadrillas activas autorizadas.{% endblock %}
+{% block volver_panel %}<a class="volver-panel" href="{% url 'panel_jefe' %}">← Volver al panel</a>{% endblock %}
+{% block resumen_panel %}
+<form method="get" class="filtros-panel">
+<label>Cuadrilla <select name="cuadrilla"><option value="">Todas mis cuadrillas</option>{% for c in cuadrillas %}<option value="{{ c.pk }}" {% if seleccion == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.nombre }} · {{ c.huerto|default:'Sin huerto' }}</option>{% endfor %}</select></label>
+<label>Buscar <input type="search" name="q" value="{{ filtros.q }}" placeholder="Título, RUT o trabajador"></label>
+<label>Huerto <select name="huerto"><option value="">Todos</option>{% for id,nombre in huertos %}<option value="{{ id }}" {% if filtros.huerto == id|stringformat:'s' %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label>
+<label>Categoría <select name="categoria"><option value="">Todas</option>{% for codigo,nombre in categorias %}<option value="{{ codigo }}" {% if filtros.categoria == codigo %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label>
+<label>Estado <select name="estado"><option value="">Todos</option>{% for codigo,nombre in estados %}<option value="{{ codigo }}" {% if filtros.estado == codigo %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label>
+<label>Prioridad <select name="prioridad"><option value="">Todas</option>{% for codigo,nombre in prioridades %}<option value="{{ codigo }}" {% if filtros.prioridad == codigo %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label>
+<label>Trabajador <select name="trabajador"><option value="">Todos</option>{% for persona in personas %}<option value="{{ persona.pk }}" {% if filtros.trabajador == persona.pk|stringformat:'s' %}selected{% endif %}>{{ persona.nombre_completo }} · {{ persona.rut }}</option>{% endfor %}</select></label>
+<label>Fecha programada <input type="date" name="fecha" value="{{ filtros.fecha }}"></label><label>Fecha límite <input type="date" name="limite" value="{{ filtros.limite }}"></label>
+<label>Vencidas <input type="checkbox" name="vencidas" value="1" {% if filtros.vencidas == '1' %}checked{% endif %}></label><button class="boton" type="submit">Consultar</button>
+</form>
+{% if not cuadrillas %}<p class="estado-vacio">No tienes cuadrillas activas autorizadas. No se muestran tareas de otras cuadrillas.</p>{% endif %}
+<dl class="resumen-panel metricas-panel">{% for titulo,valor in indicadores %}<div><dt>{{ titulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}</dl>
+<p>Las tareas vencidas son un indicador calculado; su estado no cambia automáticamente.</p>
+<p><a class="boton" href="{% url 'jefe_tarea_crear' %}{% if seleccion %}?cuadrilla={{ seleccion }}{% endif %}">Crear tarea</a></p>
+{% endblock %}
+{% block indice_panel %}<a href="#listado-tareas">Listado de tareas</a>{% endblock %}
+{% block funciones_panel %}
+<section id="listado-tareas" class="modulo-panel tabla-gestion" tabindex="0"><h2>Tareas autorizadas</h2><table><thead><tr><th>Título</th><th>Categoría</th><th>Cuadrilla</th><th>Trabajadores</th><th>Prioridad</th><th>Estado</th><th>Avance</th><th>Inicio</th><th>Límite</th><th>Acciones</th></tr></thead><tbody>{% for tarea in tareas %}<tr><td>{{ tarea.titulo }}</td><td>{{ tarea.get_categoria_display }}</td><td>{{ tarea.cuadrilla.nombre }}</td><td>{% for asignacion in tarea.asignaciones.all %}{% if asignacion.activo %}{{ asignacion.trabajador.nombre_completo }}{% if not forloop.last %}, {% endif %}{% endif %}{% empty %}Sin asignaciones{% endfor %}</td><td>{{ tarea.get_prioridad_display }}</td><td>{{ tarea.get_estado_display }}{% if tarea.fecha_limite < today and tarea.estado != 'completada' and tarea.estado != 'cancelada' %} · Vencida{% endif %}</td><td><progress max="100" value="{{ tarea.porcentaje_avance }}">{{ tarea.porcentaje_avance }}%</progress> {{ tarea.porcentaje_avance }}%</td><td>{{ tarea.fecha_programada_inicio|date:'d/m/Y' }}</td><td>{{ tarea.fecha_limite|date:'d/m/Y' }}</td><td><a href="{% url 'jefe_tarea_detalle' tarea.pk %}">Ver</a>{% if tarea.estado == 'pendiente' or tarea.estado == 'en_progreso' %} · <a href="{% url 'jefe_tarea_editar' tarea.pk %}">Editar</a>{% endif %}</td></tr>{% empty %}<tr><td colspan="10">No hay tareas autorizadas para estos filtros.</td></tr>{% endfor %}</tbody></table>{% if pagina.has_previous %}<a href="{{ base }}page={{ pagina.previous_page_number }}">Anterior</a>{% endif %} Página {{ pagina.number }} de {{ pagina.paginator.num_pages|default:1 }}{% if pagina.has_next %}<a href="{{ base }}page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}</section>
+{% endblock %}

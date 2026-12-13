@@ -1,0 +1,64 @@
+{% extends 'pagina/panel_rol.html' %}
+{% block nombre_rol %}{{ rol }}{% endblock %}
+{% block titulo_panel %}{% block encabezado_rol %}Panel de AgroKODIT{% endblock %}{% endblock %}
+{% block descripcion_panel %}Consulta tus registros y accede a las funciones de tu jornada.{% endblock %}
+{% block resumen_panel %}
+{% if gestiona_usuarios %}
+<dl class="resumen-panel metricas-panel">
+    <div><dt>Cuentas registradas</dt><dd>{{ total_usuarios }}<span>Usuarios del sistema</span></dd></div>
+    <div><dt>Cuentas activas</dt><dd>{{ usuarios_activos }}<span>Con acceso habilitado</span></dd></div>
+</dl>
+{% endif %}
+{% endblock %}
+{% block indice_panel %}{% if gestiona_usuarios %}<a href="#modulo-usuarios">Usuarios y roles</a>{% endif %}{% if rol == 'Planillero' %}<a href="#modulo-asistencia-planillero">Asistencia de trabajadores</a>{% endif %}{% for modulo in modulos %}<a href="#modulo-{{ forloop.counter }}">{{ modulo.titulo }}</a>{% endfor %}{% endblock %}
+{% block funciones_panel %}
+{% if rol == 'Planillero' %}
+<section id="modulo-asistencia-planillero" class="modulo-panel tarjeta-modulo" aria-labelledby="titulo-asistencia-planillero">
+    <span class="etiqueta">Asistencia</span>
+    <h3 id="titulo-asistencia-planillero">Asistencia de trabajadores</h3>
+    {% if planillas_asistencia %}
+    <p>Abre una de tus planillas para marcar presente, ausente o atrasado a los trabajadores asociados.</p>
+    <div class="acciones-modulo">
+        {% for planilla in planillas_asistencia %}<a class="boton" href="{{ planilla.url }}">Marcar asistencia · {{ planilla.nombre }}</a>{% endfor %}
+        <a href="{% url 'lista_modulo' 'planillas' %}">Ver todas las planillas</a>
+    </div>
+    {% else %}
+    <p>Aún no has creado planillas. Crea una y asígnale trabajadores para poder registrar su asistencia.</p>
+    <div class="acciones-modulo"><a class="boton" href="{{ crear_planilla_url }}">Crear planilla y asignar trabajadores</a></div>
+    {% endif %}
+</section>
+{% endif %}
+{% if consulta_precios %}<section class="modulo-panel tarjeta-modulo"><span class="etiqueta">Producción</span><h3>Precios de frutas</h3><p>{% if gestiona_precios %}Configura el precio por kilo de cada variedad de manzana y revisa su historial.{% else %}Consulta los precios por kilo configurados por el administrador.{% endif %} Estos valores corresponden a la producción.</p><a class="boton" href="{% url 'precios_frutas' %}">{% if gestiona_precios %}Administrar precios{% else %}Consultar precios{% endif %}</a></section>{% endif %}
+{% if gestiona_bodega %}<section class="modulo-panel tarjeta-modulo"><span class="etiqueta">Bodega</span><h3>Recepción de productos</h3><p>Registra y consulta los productos recibidos, sus kilos y cajas.</p><a class="boton" href="{% url 'bodega' %}">Abrir bodega</a></section>{% endif %}
+{% if escanea_cosechas_qr %}
+<section class="modulo-panel tarjeta-modulo" aria-labelledby="titulo-control-cosechas">
+    <span class="etiqueta">Producción</span><h3 id="titulo-control-cosechas">Registro de cosechas con QR</h3>
+    <p>Identifica al cosechador con su QR personal, ingresa los kilos y confirma el registro.</p>
+    <div class="acciones-modulo"><a class="boton" href="{% url 'escanear_cosecha_qr' %}?iniciar=1">Escanear QR de cosecha</a><a href="{% url 'historial_cosechas' %}">Consultar cosechas y totales</a></div>
+</section>
+{% endif %}
+{% if gestiona_usuarios %}
+<section id="modulo-usuarios" class="modulo-panel modulo-usuarios">
+    <div><span class="etiqueta">Control de acceso</span><h3>Usuarios y roles</h3><p>Crea, edita y desactiva cuentas. Asigna un único rol a cada usuario.</p></div>
+    <a href="{% url 'admin:auth_user_changelist' %}" class="boton">Gestionar usuarios y roles →</a>
+</section>
+{% endif %}
+{% for modulo in modulos %}
+<section id="modulo-{{ forloop.counter }}" class="modulo-panel tarjeta-modulo">
+    <div class="cabecera-modulo"><span class="numero-tarjeta">0{{ forloop.counter }}</span><span class="cantidad-modulo">{{ modulo.cantidad }} registro{{ modulo.cantidad|pluralize }}</span></div>
+    <h3>{{ modulo.titulo }}</h3>
+    {% if modulo.titulo == 'Trabajadores' %}<p>Consulta las fichas y la organización de tu equipo.</p>
+    {% elif modulo.titulo == 'Asistencia' %}<p>Revisa las jornadas y los registros de asistencia.</p>
+    {% elif modulo.titulo == 'Cosechas' %}<p>Consulta cajas, bins y kilos registrados en el campo.</p>
+    {% else %}<p>Consulta la producción organizada por fecha y cuartel.</p>{% endif %}
+    <div class="acciones-modulo"><a class="boton" href="{{ modulo.url }}">Consultar {{ modulo.titulo|lower }} →</a>{% if modulo.titulo == 'Asistencia' and modulo.crear %}<a class="boton" href="{% url 'escanear_qr' %}?iniciar=1">Escanear QR</a>{% endif %}{% if modulo.titulo == 'Cosechas' and escanea_cosechas_qr %}<a class="boton" href="{% url 'escanear_cosecha_qr' %}">Escanear QR de cosecha</a>{% endif %}{% if modulo.crear %}{% if not modulo.titulo == 'Cosechas' or rol != 'Planillero' %}<a class="registrar-tarjeta" href="{{ modulo.crear }}">+ Registrar</a>{% endif %}{% endif %}</div>
+</section>
+{% empty %}<p>No tienes módulos habilitados. Contacta al administrador.</p>{% endfor %}
+{% for enlace in menu %}{% if 'Reporte' in enlace.titulo or enlace.titulo == 'Producción' or enlace.titulo == 'Ganancias' %}
+<section class="modulo-panel tarjeta-modulo tarjeta-reporte">
+    <div class="cabecera-modulo"><span class="numero-tarjeta">Reportes</span><span class="cantidad-modulo">CSV</span></div>
+    <h3>{{ enlace.titulo }}</h3>{% if enlace.titulo == 'Ganancias' %}<p>Consulta cuánto gana cada trabajador según la fruta cosechada y su tarifa de pago.</p>{% else %}<p>Filtra por fechas y trabajador, consulta los resultados y descarga el reporte CSV.</p>{% endif %}
+    <div class="acciones-modulo"><a class="boton" href="{{ enlace.url }}">Abrir reporte →</a></div>
+</section>
+{% endif %}{% endfor %}
+{% endblock %}

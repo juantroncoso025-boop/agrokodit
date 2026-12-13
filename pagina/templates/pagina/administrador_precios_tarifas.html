@@ -1,0 +1,14 @@
+{% extends 'pagina/panel_rol.html' %}
+{% block nombre_rol %}Administrador{% endblock %}
+{% block titulo_panel %}Precios y tarifas{% endblock %}
+{% block descripcion_panel %}Catálogo económico auditado; no modifica producción histórica ni operaciones offline.{% endblock %}
+{% block funciones_panel %}
+<p><a href="{% url 'panel_administrador' %}">Volver al panel</a> · <a href="{% url 'administrador_precios_tarifas_reporte' %}?tipo=precios&amp;formato=csv">Exportar vigencias CSV</a> · <a href="{% url 'administrador_precios_tarifas_reporte' %}?tipo=tarifas&amp;formato=csv">Exportar tarifas CSV</a></p>
+<section><h2>Registrar precio por kilo</h2><form method="post">{% csrf_token %}<input type="hidden" name="tipo" value="precio">{{ precio_form.as_p }}<button type="submit">Guardar vigencia</button></form></section>
+<section><h2>Registrar tarifa independiente</h2><form method="post">{% csrf_token %}<input type="hidden" name="tipo" value="tarifa">{{ tarifa_form.as_p }}<button type="submit">Guardar tarifa</button></form><p>Las tarifas por capacho y bin no se convierten ni se conectan automáticamente a producción.</p></section>
+<section><h2>Precios vigentes configurados</h2><ul>{% for item in precios %}<li>{{ item.fruta }}: {{ item.precio }} CLP/{{ item.unidad_pago }}</li>{% empty %}<li>No hay precios configurados.</li>{% endfor %}</ul></section>
+<section><h2>Vigencias y programación</h2><ul>{% for item in vigencias %}<li>{{ item.variedad }} · {{ item.valor }} {{ item.moneda }}/{{ item.unidad }} · {{ item.desde }}{% if item.hasta %} a {{ item.hasta }}{% endif %}</li>{% empty %}<li>No hay vigencias.</li>{% endfor %}</ul></section>
+<section><h2>Variedades sin precio</h2><ul>{% for item in pendientes %}<li>{{ item.nombre }}</li>{% empty %}<li>No hay variedades pendientes.</li>{% endfor %}</ul></section>
+<section><h2>Tarifas</h2><ul>{% for item in tarifas %}<li>{{ item.get_unidad_display }}: {{ item.valor }} {{ item.moneda }} desde {{ item.desde }}</li>{% empty %}<li>No hay tarifas.</li>{% endfor %}</ul></section>
+<section><h2>Historial de precios</h2><ul>{% for item in historial %}<li>{{ item.fecha }} · {{ item.fruta }} · {{ item.precio_anterior|default:'N/D' }} → {{ item.precio_nuevo }} · {{ item.accion }}</li>{% empty %}<li>No hay historial.</li>{% endfor %}</ul></section>
+{% endblock %}

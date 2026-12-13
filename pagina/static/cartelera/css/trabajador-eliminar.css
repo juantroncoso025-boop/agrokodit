@@ -1,0 +1,7 @@
+.boton.boton-eliminar { color: #fff; background: #b42318; border-color: #b42318; }
+.boton.boton-eliminar:hover { color: #fff; background: #8f1d16; border-color: #8f1d16; }
+.modal-eliminar-trabajador { width: min(620px, calc(100% - 32px)); max-height: calc(100svh - 32px); overflow: auto; padding: clamp(20px, 4vw, 32px); border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.modal-eliminar-trabajador::backdrop { background: rgb(0 0 0 / 70%); }
+.modal-eliminar-trabajador h2 { margin-top: 0; }
+.aviso-eliminar-trabajador { margin-bottom: 24px; padding: 18px; border-left: 3px solid var(--accent); background: var(--soft); }
+.aviso-eliminar-trabajador p { margin: 8px 0 0; }
