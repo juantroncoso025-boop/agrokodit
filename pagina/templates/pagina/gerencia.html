@@ -1,6 +1,6 @@
 {% extends 'pagina/panel_rol.html' %}
 {% load static %}
-{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'cartelera/css/administrador.css' %}">{% endblock %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'cartelera/css/administrador.css' %}"><link rel="stylesheet" href="{% static 'cartelera/css/gerencia.css' %}">{% endblock %}
 {% block nombre_rol %}Gerencia{% endblock %}
 {% block titulo_panel %}Panel ejecutivo de AgroKODIT{% endblock %}
 {% block descripcion_panel %}Indicadores y reportes de consulta, calculados sólo con registros acreditados.{% endblock %}
@@ -32,7 +32,7 @@
 {% block indice_panel %}<a href="#gerencia-modulos">Módulos</a><a href="#gerencia-graficos">Gráficos</a><a href="#gerencia-privacidad">Alcance</a>{% endblock %}
 {% block funciones_panel %}
 <section id="gerencia-modulos" class="admin-modulos" aria-label="Módulos de Gerencia">
-{% for clave,titulo in reporte_tipos.items %}<article class="admin-modulo"><span class="etiqueta">Consulta</span><h3>{{ titulo }}</h3><a class="boton" href="{% url reporte_url %}?reporte={{ clave }}">Abrir reporte</a></article>{% endfor %}
+{% for clave,titulo in reporte_tipos.items %}<article class="admin-modulo modulo-panel tarjeta-modulo"><span class="gerencia-icon gerencia-icon-{{ forloop.counter }}" aria-hidden="true"></span><span class="etiqueta">Consulta</span><h3>{{ titulo }}</h3><a class="boton" href="{% url reporte_url %}?reporte={{ clave }}">Abrir reporte</a></article>{% endfor %}
 </section>
 <section id="gerencia-graficos" class="admin-graficos" aria-label="Gráficos ejecutivos">
 <h2>Gráficos locales</h2>

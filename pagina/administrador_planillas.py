@@ -13,7 +13,6 @@ from io import StringIO
 from django import forms
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
@@ -27,6 +26,7 @@ from .exportaciones import exportar_tabla
 from .models import (Cosecha, EntregaCapacho, OperacionOffline, Planilla,
                      RecepcionBodega, Trabajador, VariedadManzana)
 from .roles import ADMINISTRADOR, obtener_rol, puede
+from .transacciones import transaction
 
 
 def _exigir_admin(usuario, permiso='pagina.view_planilla'):

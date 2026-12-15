@@ -1,4 +1,6 @@
 {% extends 'pagina/panel_rol.html' %}
+{% load static %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'cartelera/css/recursos-humanos-panel.css' %}">{% endblock %}
 {% block nombre_rol %}{{ rol }}{% endblock %}
 {% block titulo_panel %}Gestión de personas{% endblock %}
 {% block descripcion_panel %}Administra fichas laborales, asistencia e información de tu equipo.{% endblock %}
@@ -37,15 +39,15 @@
     <div class="acciones-modulo"><a class="boton" href="{% url 'rrhh_asignaciones_panel' %}">Abrir asignaciones</a></div>
 </section>
 <section id="modulo-contratos" class="modulo-panel tarjeta-modulo">
-    <span class="etiqueta">Módulo 4 · Pendiente</span><h3>Contratos</h3>
-    <p>El sistema todavía no tiene modelo ni flujo de contratos laborales.</p>
+    <span class="etiqueta">Módulo 4</span><h3>Contratos</h3>
+    <p>Consulta, registra, edita y finaliza contratos laborales; incluye anexos, historial y descarga de documentos.</p>
+    <div class="acciones-modulo"><a class="boton" href="{% url 'rrhh_contratos_panel' %}">Abrir contratos</a></div>
 </section>
-<div class="acciones-modulo"><a class="boton" href="{% url 'rrhh_contratos_panel' %}">Abrir contratos</a></div>
 <section id="modulo-jornadas" class="modulo-panel tarjeta-modulo">
-    <span class="etiqueta">Módulo 5 · Pendiente</span><h3>Jornadas laborales</h3>
-    <p>La asistencia actual conserva entrada, salida, estado y horas calculadas. La planificación de turnos y jornadas queda pendiente.</p>
+    <span class="etiqueta">Módulo 5</span><h3>Jornadas laborales</h3>
+    <p>Planifica horarios y turnos, asigna jornadas y registra vacaciones, permisos y licencias; compara horas planificadas con asistencia real.</p>
+    <div class="acciones-modulo"><a class="boton" href="{% url 'rrhh_jornadas_panel' %}">Abrir jornadas laborales</a></div>
 </section>
-<div class="acciones-modulo"><a class="boton" href="{% url 'rrhh_jornadas_panel' %}">Abrir jornadas laborales</a></div>
 <section id="modulo-documentacion" class="modulo-panel tarjeta-modulo">
     <span class="etiqueta">Módulo 6</span><h3>Documentación</h3>
     <p>Consulta la normativa y privacidad vigente de AgroKODIT.</p>

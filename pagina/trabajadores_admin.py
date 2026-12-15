@@ -3,7 +3,6 @@ from django import forms
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
-from django.db import transaction
 from django.db.models import Q, Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -16,7 +15,7 @@ from .contratos import estado_actual
 from .documentacion import DocumentoTrabajador
 from .forms import TrabajadorForm
 from .models import ContratoLaboral, HistorialTrabajador, Planilla, Trabajador
-from .transacciones import obtener_bloqueado
+from .transacciones import obtener_bloqueado, transaction
 from .roles import ADMINISTRADOR, PERFILES_DEFINITIVOS, ROLES_ANTIGUOS, obtener_rol, puede, roles_requeridos
 from .operaciones import guardar_formulario
 

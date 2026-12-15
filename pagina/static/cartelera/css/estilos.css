@@ -17,6 +17,9 @@
     --button-hover: #2d6041;
     --focus: #a87517;
     --espacio-lateral: clamp(20px, 6vw, 96px);
+    --superficie: var(--surface);
+    --texto-secundario: var(--muted);
+    --borde: var(--border);
 }
 :root[data-tema='oscuro'] {
     color-scheme: dark;
@@ -30,6 +33,9 @@
     --soft: #232a20;
     --callout: #242d20;
     --focus: #e5cd94;
+    --superficie: var(--surface);
+    --texto-secundario: var(--muted);
+    --borde: var(--border);
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 110px; }

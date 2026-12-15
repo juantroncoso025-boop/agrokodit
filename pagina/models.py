@@ -751,7 +751,16 @@ class Collera(models.Model):
     class Meta:
         ordering = ('nombre', 'codigo')
         permissions = [('gestionar_colleras', 'Gestionar colleras agrícolas'), ('consultar_colleras', 'Consultar colleras agrícolas')]
-        constraints = [models.CheckConstraint(check=~models.Q(trabajador_a=models.F('trabajador_b')), name='collera_trabajadores_distintos')]
+        # SQLite conserva la garantía declarativa. El backend MongoDB no
+        # soporta CheckConstraint; allí la regla se aplica en clean(), forms y
+        # servicios antes de guardar, y la pertenencia activa se refuerza con
+        # índices únicos parciales en ColleraIntegrante.
+        constraints = [] if getattr(settings, 'MONGODB_ACTIVO', False) else [
+            models.CheckConstraint(
+                check=~models.Q(trabajador_a=models.F('trabajador_b')),
+                name='collera_trabajadores_distintos',
+            )
+        ]
 
     def clean(self):
         self.codigo = self.codigo.strip().upper()

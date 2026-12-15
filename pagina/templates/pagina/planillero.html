@@ -4,7 +4,7 @@
 {% block descripcion_panel %}Gestiona la asistencia de tus trabajadores y registra sus cosechas.{% endblock %}
 {% block funciones_panel %}
 <section id="modulo-jornada-planillero" class="modulo-panel tarjeta-modulo" aria-labelledby="titulo-jornada-planillero">
-    <span class="etiqueta">Jornada diaria</span><h3 id="titulo-jornada-planillero">Planilla de hoy</h3>
+    <span class="etiqueta">Planillas</span><h3 id="titulo-jornada-planillero">Planilla de hoy</h3>
     {% if jornada_hoy %}
     <p><strong class="jornada-activa">● Jornada activa</strong> · Iniciada a las {{ jornada_hoy.jornada_iniciada_en|date:'H:i' }} · {{ jornada_hoy.huerto }}</p>
     <div class="acciones-modulo"><a class="boton" href="{% url 'planilla_hoy_planillero' %}">Ver planilla de hoy</a><a href="{% url 'historial_planillas_planillero' %}">Historial de planillas</a></div>

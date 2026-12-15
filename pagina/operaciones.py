@@ -50,6 +50,7 @@ def contexto(usuario):
         return {
             'rol': rol,
             'menu': [
+                {'titulo': 'Mi panel', 'url': reverse('panel')},
                 {'titulo': 'Asistencia de trabajadores', 'url': reverse('lista_modulo', args=['planillas'])},
                 {'titulo': 'Cosechas', 'url': reverse('registrar_cosecha_planillero')},
                 {'titulo': 'Registro de kilos y bines', 'url': reverse('registrar_produccion_planillero')},
@@ -68,6 +69,7 @@ def contexto(usuario):
         return {
             'rol': rol,
             'menu': [
+                {'titulo': 'Mi panel', 'url': reverse('panel')},
                 {'titulo': 'Mi asistencia', 'url': reverse('asistencia_personal')},
                 {'titulo': 'Mi producción', 'url': reverse('historial_cosechas')},
             ],
@@ -84,6 +86,7 @@ def contexto(usuario):
         return {
             'rol': rol,
             'menu': [
+                {'titulo': 'Mi panel', 'url': reverse('panel')},
                 {'titulo': 'Panel ejecutivo', 'url': reverse('panel_gerencia')},
                 {'titulo': 'Reportes ejecutivos', 'url': reverse('gerencia_reportes')},
             ],
@@ -195,7 +198,7 @@ def contexto_navegacion(request):
             )
     for enlace in datos['menu']:
         enlace['activo'] = enlace['url'] == destino_activo
-    if request.user.is_authenticated and datos['rol'] != COSECHERO:
+    if request.user.is_authenticated:
         datos['menu'].append({
             'titulo': 'Normativa y privacidad', 'url': reverse('normativa'),
             'activo': nombre == 'normativa',

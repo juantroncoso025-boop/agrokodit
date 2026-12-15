@@ -1,6 +1,6 @@
 {% extends 'pagina/panel_gestion.html' %}
 {% block asistencia_personal_panel %}{% endblock %}
-{% block encabezado_rol %}Mi asistencia y producci&oacute;n personal{% endblock %}
+{% block encabezado_rol %}Mi asistencia y producción personal{% endblock %}
 {% block resumen_panel %}
 <section class="alcance-panel" aria-labelledby="titulo-mi-asistencia">
     <h2 id="titulo-mi-asistencia">Mi asistencia</h2>
@@ -9,7 +9,7 @@
     <a class="boton" href="{% url 'asistencia_personal' %}">Abrir calendario de asistencia</a>
 </section>
 <section aria-labelledby="titulo-mi-produccion">
-    <h2 id="titulo-mi-produccion">Mi producci&oacute;n</h2>
+    <h2 id="titulo-mi-produccion">Mi producción</h2>
     <dl class="resumen-panel">
         <div><dt>Cajas de hoy</dt><dd>{{ produccion_personal.cajas_hoy|default:'0' }}</dd></div>
         <div><dt>Cajas de ayer</dt><dd>{{ produccion_personal.cajas_ayer|default:'0' }}</dd></div>
@@ -18,12 +18,12 @@
         <div><dt>Kilos acumulados</dt><dd>{{ produccion_personal.total|default:'0' }}</dd></div>
         <div><dt>Cosechas registradas</dt><dd>{{ produccion_personal.registros|default:'0' }}</dd></div>
     </dl>
-    <a class="boton" href="{% url 'historial_cosechas' %}">Ver mis cosechas por d&iacute;a</a>
+    <a class="boton" href="{% url 'historial_cosechas' %}">Ver mis cosechas por día</a>
 </section>
 {% endblock %}
 {% block indice_panel %}
 <a href="#modulo-asistencia">Mi asistencia</a>
-<a href="#modulo-produccion">Mi producci&oacute;n</a>
+<a href="#modulo-produccion">Mi producción</a>
 {% endblock %}
 {% block funciones_panel %}
 <section id="modulo-asistencia" class="modulo-panel tarjeta-modulo" aria-labelledby="titulo-modulo-asistencia">
@@ -33,9 +33,9 @@
     <div class="acciones-modulo"><a class="boton" href="{% url 'asistencia_personal' %}">Abrir mi asistencia</a></div>
 </section>
 <section id="modulo-produccion" class="modulo-panel tarjeta-modulo" aria-labelledby="titulo-modulo-produccion">
-    <span class="etiqueta">Producci&oacute;n</span>
-    <h3 id="titulo-modulo-produccion">Mi producci&oacute;n</h3>
-    <p>Revisa tus kilos y cosechas registradas, organizados por d&iacute;a.</p>
+    <span class="etiqueta">Producción</span>
+    <h3 id="titulo-modulo-produccion">Mi producción</h3>
+    <p>Revisa tus kilos y cosechas registradas, organizados por día.</p>
     <div class="acciones-modulo"><a class="boton" href="{% url 'historial_cosechas' %}">Ver mi producci&oacute;n</a></div>
     {% if trabajador_qr and trabajador_qr.qr_activo and trabajador_qr.activo %}
     <div class="qr-produccion-personal">
@@ -44,6 +44,8 @@
         <img class="imagen-qr" src="{% url 'imagen_qr_trabajador' trabajador_qr.pk %}" alt="QR permanente de {{ trabajador_qr.nombre_completo }}" width="240" height="240">
         <div class="acciones-modulo"><a href="{% url 'ficha_trabajador' trabajador_qr.pk %}">Ampliar QR</a><a href="{% url 'imagen_qr_trabajador' trabajador_qr.pk %}" download="mi-qr-cosechero.svg">Descargar QR</a></div>
     </div>
+    {% elif trabajador_qr %}
+    <p class="aviso-qr-revocado">Tu código está revocado o tu ficha está inactiva. Contacta al encargado.</p>
     {% endif %}
 </section>
 {% endblock %}

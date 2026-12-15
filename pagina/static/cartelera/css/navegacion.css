@@ -34,7 +34,6 @@
 @media (min-width: 492px) {
     /* Conserva las posiciones anteriores al mover privacidad al final del menú.
        En una sola columna se muestra la lista seguida, sin espacios vacíos. */
-    .cabecera-agrokodit .nav-menu .nav-enlaces::before { content: ''; grid-row: 1; grid-column: 2; }
 }
 .cabecera-agrokodit .enlace-seccion { gap: 8px; border: 1px solid transparent; border-radius: 999px; transition: background .2s, color .2s; }
 .cabecera-agrokodit .enlace-seccion::before { content: ''; width: 7px; height: 7px; flex-shrink: 0; border-radius: 50%; background: var(--nav-acento); opacity: 0; }

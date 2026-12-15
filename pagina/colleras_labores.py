@@ -2,6 +2,7 @@
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import IntegrityError
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -130,12 +131,16 @@ def collera_crear(request):
         if Collera.objects.filter(activa=True).filter(Q(trabajador_a_id__in=miembros) | Q(trabajador_b_id__in=miembros)).exists():
             form.add_error(None, 'Un trabajador no puede pertenecer a dos colleras activas.')
         else:
-            with transaction.atomic():
-                objeto = form.save(commit=False); objeto.responsable = request.user; objeto.save()
-                ColleraIntegrante.objects.bulk_create([ColleraIntegrante(collera=objeto, trabajador_id=miembros[0]), ColleraIntegrante(collera=objeto, trabajador_id=miembros[1])])
-                HistorialCollera.objects.create(collera=objeto, responsable=request.user, accion='crear', motivo=objeto.motivo, valores_nuevos={'trabajadores': miembros})
-                registrar_accion_segura(request.user, 'crear_collera', 'colleras', objeto, nuevos={'trabajadores': miembros})
-            return redirect('colleras_listado')
+            try:
+                with transaction.atomic():
+                    objeto = form.save(commit=False); objeto.responsable = request.user; objeto.save()
+                    ColleraIntegrante.objects.bulk_create([ColleraIntegrante(collera=objeto, trabajador_id=miembros[0]), ColleraIntegrante(collera=objeto, trabajador_id=miembros[1])])
+                    HistorialCollera.objects.create(collera=objeto, responsable=request.user, accion='crear', motivo=objeto.motivo, valores_nuevos={'trabajadores': miembros})
+                    registrar_accion_segura(request.user, 'crear_collera', 'colleras', objeto, nuevos={'trabajadores': miembros})
+            except IntegrityError:
+                form.add_error(None, 'La collera no pudo crearse porque uno de los trabajadores ya pertenece a otra collera activa.')
+            else:
+                return redirect('colleras_listado')
     return render(request, 'pagina/formulario_operativo.html', {'form': form, 'titulo': 'Crear collera', 'rol': obtener_rol(request.user)})
 
 
@@ -158,13 +163,17 @@ def collera_editar(request, pk):
         if objeto.activa and Collera.objects.filter(activa=True).exclude(pk=objeto.pk).filter(Q(trabajador_a_id__in=miembros) | Q(trabajador_b_id__in=miembros)).exists():
             form.add_error(None, 'Un trabajador no puede pertenecer a dos colleras activas.')
         else:
-            with transaction.atomic():
-                objeto = form.save(commit=False); objeto.responsable = request.user; objeto.save()
-                ColleraIntegrante.objects.filter(collera=objeto, activo=True).update(activo=False)
-                ColleraIntegrante.objects.bulk_create([ColleraIntegrante(collera=objeto, trabajador_id=miembros[0]), ColleraIntegrante(collera=objeto, trabajador_id=miembros[1])])
-                HistorialCollera.objects.create(collera=objeto, responsable=request.user, accion='editar', motivo=objeto.motivo, valores_anteriores=anterior, valores_nuevos={'trabajador_a': objeto.trabajador_a_id, 'trabajador_b': objeto.trabajador_b_id, 'activa': objeto.activa})
-                registrar_accion_segura(request.user, 'editar_collera', 'colleras', objeto, anteriores=anterior, nuevos={'trabajadores': miembros, 'activa': objeto.activa})
-            return redirect('colleras_listado')
+            try:
+                with transaction.atomic():
+                    objeto = form.save(commit=False); objeto.responsable = request.user; objeto.save()
+                    ColleraIntegrante.objects.filter(collera=objeto, activo=True).update(activo=False)
+                    ColleraIntegrante.objects.bulk_create([ColleraIntegrante(collera=objeto, trabajador_id=miembros[0]), ColleraIntegrante(collera=objeto, trabajador_id=miembros[1])])
+                    HistorialCollera.objects.create(collera=objeto, responsable=request.user, accion='editar', motivo=objeto.motivo, valores_anteriores=anterior, valores_nuevos={'trabajador_a': objeto.trabajador_a_id, 'trabajador_b': objeto.trabajador_b_id, 'activa': objeto.activa})
+                    registrar_accion_segura(request.user, 'editar_collera', 'colleras', objeto, anteriores=anterior, nuevos={'trabajadores': miembros, 'activa': objeto.activa})
+            except IntegrityError:
+                form.add_error(None, 'La collera no pudo modificarse porque uno de los trabajadores ya pertenece a otra collera activa.')
+            else:
+                return redirect('colleras_listado')
     return render(request, 'pagina/formulario_operativo.html', {'form': form, 'titulo': 'Editar collera', 'rol': obtener_rol(request.user)})
 
 

@@ -1,0 +1,41 @@
+/* Panel de Recursos Humanos: tarjetas compactas y consistentes en ambos temas. */
+.panel-escritorio:has(#modulo-contratos) .funciones-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.panel-escritorio:has(#modulo-contratos) .modulo-panel {
+    min-height: 0;
+    padding: 18px 20px;
+}
+
+.panel-escritorio:has(#modulo-contratos) .modulo-panel h3 {
+    margin: 11px 0 8px;
+}
+
+.panel-escritorio:has(#modulo-contratos) .modulo-panel p {
+    line-height: 1.55;
+}
+
+.panel-escritorio:has(#modulo-contratos) .tarjeta-modulo .acciones-modulo {
+    gap: 9px;
+    margin-top: 16px;
+    padding-top: 0;
+}
+
+.panel-escritorio:has(#modulo-contratos) .tarjeta-modulo .boton,
+.panel-escritorio:has(#modulo-contratos) .tarjeta-modulo .registrar-tarjeta {
+    min-height: 40px;
+    padding: 9px 12px;
+}
+
+@media (max-width: 700px) {
+    .panel-escritorio:has(#modulo-contratos) .funciones-panel {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .panel-escritorio:has(#modulo-contratos) .modulo-panel {
+        padding: 16px;
+    }
+}

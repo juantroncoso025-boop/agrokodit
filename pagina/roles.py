@@ -26,6 +26,8 @@ ROLES_ANTIGUOS = (SUPERVISOR, SUPERVISOR_CAMPO, ENCARGADO_COSECHA, ENCARGADO_PRO
 # Los grupos antiguos permanecen como compatibilidad transitoria. No son perfiles
 # definitivos y sus permisos no se combinan con los de otro grupo. `ROLES` conserva
 # el contrato histórico de doce nombres; el registro autorizado agrega Gerencia.
+# Los grupos antiguos permanecen para compatibilidad de datos históricos. Sus
+# permisos no se combinan con los perfiles definitivos ni se usan en la demo.
 ROLES = (ADMINISTRADOR, SUPERVISOR, SUPERVISOR_CAMPO, JEFE_CUADRILLA, COSECHERO,
          PLANILLERO, RECURSOS_HUMANOS, ENCARGADO_COSECHA, ENCARGADO_PRODUCCION,
          ENCARGADO_ASISTENCIA, ENCARGADO_BODEGA, OPERARIO_AGRICOLA)

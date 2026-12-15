@@ -27,6 +27,7 @@ private_documents/
 staticfiles/
 *.log
 *.tmp
+public_demo_credentials*.json
 
 # Entorno local
 .vscode/

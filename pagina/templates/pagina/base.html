@@ -23,7 +23,7 @@
     <footer class="pie-pagina">
         <a href="{% url 'inicio' %}" class="marca-pie">AgroKODIT</a>
         <p>Personas, territorio y producción. Conectados con el campo.</p>
-        {% if rol != 'Cosechero' %}<a href="{% url 'normativa' %}">Normativa y privacidad</a>{% endif %}
+        <a href="{% url 'normativa' %}">Normativa y privacidad</a>
         {% if ofrece_offline and rol != 'Cosechero' %}<a href="{% url 'aplicacion_offline' %}">Usar sin conexión</a>{% endif %}
         <a href="{% url 'inicio' %}#inicio">Volver al inicio ↑</a>
     </footer>

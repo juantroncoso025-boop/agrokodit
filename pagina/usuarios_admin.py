@@ -9,7 +9,6 @@ from django.contrib.auth.models import Group
 from django.contrib.sessions.models import Session
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db import transaction
 from django.db.models import Q, Count
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -24,6 +23,7 @@ from .forms import (AdministradorCuentaForm, AdministradorCuentaEdicionForm,
 from .models import Trabajador
 from .roles import (ADMINISTRADOR, PERFILES_DEFINITIVOS, ROLES_ANTIGUOS,
                     asignar_rol, obtener_rol, roles_requeridos)
+from .transacciones import transaction
 
 User = get_user_model()
 
