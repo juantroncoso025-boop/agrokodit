@@ -18,6 +18,11 @@ if not ALLOWED_HOSTS or not CSRF_TRUSTED_ORIGINS:
     raise ImproperlyConfigured('Configura AGROKODIT_ALLOWED_HOSTS y AGROKODIT_CSRF_TRUSTED_ORIGINS.')
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+MIDDLEWARE = [MIDDLEWARE[0], 'whitenoise.middleware.WhiteNoiseMiddleware', *MIDDLEWARE[1:]]
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+}
 SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
