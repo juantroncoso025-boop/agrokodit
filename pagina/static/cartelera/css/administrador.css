@@ -42,3 +42,129 @@
     .admin-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .admin-actividad article { grid-template-columns: 1fr; gap: 2px; }
 }
+
+/* Administrador: composicion comun, compacta y centrada. */
+.panel-escritorio,
+.admin-produccion {
+    width: min(100%, 1400px);
+    margin-inline: auto;
+}
+.panel-escritorio { padding-inline: clamp(20px, 4vw, 48px); }
+.panel-escritorio #funciones-panel:has(.admin-modulos) { display: block; }
+.panel-escritorio .admin-modulos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 14px;
+}
+.panel-escritorio .admin-modulo {
+    display: flex;
+    min-height: 154px;
+    flex-direction: column;
+}
+.panel-escritorio .admin-modulo .boton { margin-top: auto; }
+.panel-escritorio .admin-graficos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.panel-escritorio .admin-graficos > h2 { margin-bottom: 0; }
+
+/* Produccion y analisis comparte el contenedor y el lenguaje visual. */
+.admin-produccion {
+    padding: 32px clamp(20px, 4vw, 48px) 64px;
+}
+.admin-produccion-cabecera {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+}
+.admin-produccion-cabecera h1 { margin: 12px 0 8px; }
+.admin-produccion-cabecera p { margin: 0; }
+.admin-produccion-enlaces { justify-content: flex-end; }
+.admin-produccion-enlaces a { min-height: 40px; padding: 8px 12px; }
+.admin-produccion-filtros {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px;
+    margin: 22px 0 16px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+}
+.admin-produccion-filtros p { min-width: 0; margin: 0; }
+.admin-produccion-filtros label { display: block; margin-bottom: 5px; }
+.admin-produccion-filtros input,
+.admin-produccion-filtros select { width: 100%; min-height: 42px; margin: 0; }
+.admin-produccion-filtros button { min-height: 42px; }
+.admin-produccion-indicadores { grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 18px 0; }
+.admin-produccion-resumen {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin: 12px 0 20px;
+}
+.admin-produccion-resumen p { margin: 0; }
+.admin-produccion-exportaciones { flex-shrink: 0; }
+.admin-produccion-exportaciones .boton { min-height: 40px; padding: 9px 14px; }
+.admin-produccion-grafico,
+.admin-produccion-registros {
+    margin-top: 20px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+}
+.admin-produccion-grafico h2,
+.admin-produccion-registros h2 { margin: 0 0 14px; font-size: 1.35rem; }
+.admin-produccion .grafico-local {
+    display: flex;
+    align-items: end;
+    gap: 5px;
+    min-height: 180px;
+    padding: 16px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--soft);
+}
+.admin-produccion .grafico-local span {
+    display: block;
+    flex: 0 0 18px;
+    min-height: 4px;
+    max-height: 145px;
+    border-radius: 5px 5px 0 0;
+    background: var(--accent);
+}
+.admin-produccion .tabla-responsive { overflow-x: auto; }
+.admin-produccion table { width: 100%; border-collapse: collapse; }
+.admin-produccion th,
+.admin-produccion td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+.admin-produccion th { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+.admin-vacio { margin: 0; padding: 16px; color: var(--muted); background: var(--soft); border-radius: 8px; }
+
+@media (max-width: 1000px) {
+    .panel-escritorio .admin-modulos,
+    .panel-escritorio .admin-graficos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-produccion-indicadores { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .admin-produccion-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+    .panel-escritorio .admin-modulos,
+    .panel-escritorio .admin-graficos { grid-template-columns: 1fr; }
+    .admin-produccion { padding-top: 22px; }
+    .admin-produccion-cabecera,
+    .admin-produccion-resumen { align-items: stretch; flex-direction: column; }
+    .admin-produccion-enlaces { justify-content: flex-start; }
+    .admin-produccion-filtros,
+    .admin-produccion-indicadores { grid-template-columns: 1fr 1fr; }
+    .admin-produccion-filtros { gap: 10px; }
+    .admin-produccion-filtros p:last-of-type,
+    .admin-produccion-filtros button { grid-column: 1 / -1; }
+}
+@media (max-width: 420px) {
+    .admin-produccion-indicadores { grid-template-columns: 1fr; }
+}

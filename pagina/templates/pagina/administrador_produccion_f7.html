@@ -1,3 +1,73 @@
 {% extends 'pagina/base.html' %}
-{% block titulo %}Produccion y analisis | Administrador{% endblock %}
-{% block contenido %}<main class="container"><h1>Produccion y analisis</h1><p><a href="{% url 'panel_administrador' %}">Panel administrativo</a> | <a href="{% url 'administrador_cosechas' %}">Gestion de cosechas</a></p>{% if error_filtros %}<p role="alert">Filtros invalidos.</p>{% endif %}<form method="get">{{ formulario.as_p }}<button type="submit">Consultar</button></form>{% if resumen %}<p>Periodo: {{ desde }} a {{ hasta }}. Capachos, kilos y bines son unidades independientes.</p><section class="grid indicadores"><article><strong>{{ resumen.capachos }}</strong><span>Capachos</span></article><article><strong>{{ resumen.kilos }}</strong><span>Kilos</span></article><article><strong>{{ resumen.bins }}</strong><span>Bines</span></article><article><strong>{{ resumen.trabajadores }}</strong><span>Trabajadores</span></article><article><strong>{{ resumen.huertos }}</strong><span>Huertos</span></article><article><strong>{{ resumen.cuadrillas }}</strong><span>Cuadrillas</span></article><article><strong>{{ resumen.jornadas }}</strong><span>Jornadas productivas</span></article><article><strong>{{ resumen.kilos_hora|default:'N/D' }}</strong><span>Kilos por hora real</span></article><article><strong>{{ resumen.cobertura_horas }}</strong><span>Jornadas con horas</span></article></section><p>Comparacion: kilos {{ comparacion.kilos.diferencia }}; capachos {{ comparacion.capachos.diferencia }}; bines {{ comparacion.bins.diferencia }}.</p><h2>Evolucion diaria</h2><div class="grafico-local" role="img" aria-label="Evolucion diaria">{% for fila in produccion_por_dia %}<span title="{{ fila.planilla__fecha }}: {{ fila.kilos }} kg, {{ fila.bins }} bins" style="height:{{ fila.kilos|default:0 }}px"></span>{% empty %}<p>Sin datos.</p>{% endfor %}</div><p><a href="{% url 'administrador_produccion_reporte' %}?{{ parametros }}&formato=csv">CSV</a> | <a href="{% url 'administrador_produccion_reporte' %}?{{ parametros }}&formato=xlsx">XLSX</a> | <a href="{% url 'administrador_produccion_reporte' %}?{{ parametros }}&formato=pdf">PDF</a></p><h2>Registros productivos</h2>{% if pagina.object_list %}<table><thead><tr><th>Fecha</th><th>Trabajador</th><th>RUT</th><th>Huerto</th><th>Cuadrilla</th><th>Cajas</th><th>Bines</th><th>Kilos</th><th>Estado</th></tr></thead><tbody>{% for c in pagina %}<tr><td>{{ c.planilla.fecha }}</td><td><a href="{% url 'administrador_produccion_trabajador' c.trabajador.pk %}">{{ c.trabajador.nombre_completo }}</a></td><td>{{ c.trabajador.rut }}</td><td>{{ c.huerto|default:c.planilla.huerto }}</td><td>{% if c.trabajador.cuadrilla %}{{ c.trabajador.cuadrilla.nombre }}{% else %}Sin atribucion acreditada{% endif %}</td><td>{{ c.cajas }}</td><td>{{ c.bins }}</td><td>{{ c.kilos }}</td><td>{{ c.get_estado_display }}</td></tr>{% endfor %}</tbody></table>{% else %}<p>No hay produccion autorizada.</p>{% endif %}<p>La productividad por hora requiere asistencia real con entrada y salida. No se usan horarios programados. El registro administrativo de capachos permanece bloqueado.</p>{% endif %}</main>{% endblock %}
+{% load static %}
+{% block titulo %}Producción y análisis | Administrador{% endblock %}
+{% block contenido %}
+<main class="container admin-produccion">
+    <header class="admin-produccion-cabecera">
+        <div>
+            <span class="etiqueta">Administrador</span>
+            <h1>Producción y análisis</h1>
+            <p>Consulta producción, productividad y registros operativos con los filtros autorizados.</p>
+        </div>
+        <nav class="admin-produccion-enlaces" aria-label="Navegación de producción">
+            <a href="{% url 'panel_administrador' %}">Panel administrativo</a>
+            <a href="{% url 'administrador_cosechas' %}">Gestión de cosechas</a>
+        </nav>
+    </header>
+
+    {% if error_filtros %}<p class="admin-error" role="alert">Filtros inválidos.</p>{% endif %}
+    <form method="get" class="admin-produccion-filtros" aria-label="Filtros de producción">
+        {{ formulario.as_p }}
+        <button class="boton" type="submit">Consultar</button>
+    </form>
+
+    {% if resumen %}
+    <p class="admin-periodo">Período: {{ desde }} a {{ hasta }}. Capachos, kilos y bines son unidades independientes.</p>
+    <section class="admin-indicadores admin-produccion-indicadores" aria-label="Indicadores de producción">
+        <article><strong>{{ resumen.capachos }}</strong><span>Capachos</span></article>
+        <article><strong>{{ resumen.kilos }}</strong><span>Kilos</span></article>
+        <article><strong>{{ resumen.bins }}</strong><span>Bines</span></article>
+        <article><strong>{{ resumen.trabajadores }}</strong><span>Trabajadores</span></article>
+        <article><strong>{{ resumen.huertos }}</strong><span>Huertos</span></article>
+        <article><strong>{{ resumen.cuadrillas }}</strong><span>Cuadrillas</span></article>
+        <article><strong>{{ resumen.jornadas }}</strong><span>Jornadas productivas</span></article>
+        <article><strong>{{ resumen.kilos_hora|default:'N/D' }}</strong><span>Kilos por hora real</span></article>
+        <article><strong>{{ resumen.cobertura_horas }}</strong><span>Jornadas con horas</span></article>
+    </section>
+
+    <section class="admin-produccion-resumen" aria-label="Comparación y exportaciones">
+        <p>Comparación: kilos {{ comparacion.kilos.diferencia }}; capachos {{ comparacion.capachos.diferencia }}; bines {{ comparacion.bins.diferencia }}.</p>
+        <nav class="admin-produccion-exportaciones" aria-label="Exportar producción">
+            <a class="boton" href="{% url 'administrador_produccion_reporte' %}?{{ parametros }}&amp;formato=csv">CSV</a>
+            <a class="boton" href="{% url 'administrador_produccion_reporte' %}?{{ parametros }}&amp;formato=xlsx">XLSX</a>
+            <a class="boton" href="{% url 'administrador_produccion_reporte' %}?{{ parametros }}&amp;formato=pdf">PDF</a>
+        </nav>
+    </section>
+
+    <section class="admin-produccion-grafico" aria-labelledby="evolucion-produccion">
+        <h2 id="evolucion-produccion">Evolución diaria</h2>
+        <div class="grafico-local" role="img" aria-label="Evolución diaria">
+            {% for fila in produccion_por_dia %}<span title="{{ fila.planilla__fecha }}: {{ fila.kilos }} kg, {{ fila.bins }} bins" style="height:{{ fila.kilos|default:0 }}px"></span>{% empty %}<p>Sin datos.</p>{% endfor %}
+        </div>
+    </section>
+
+    <section class="admin-produccion-registros" aria-labelledby="registros-produccion">
+        <h2 id="registros-produccion">Registros productivos</h2>
+        {% if pagina.object_list %}
+        <div class="tabla-responsive"><table>
+            <thead><tr><th>Fecha</th><th>Trabajador</th><th>RUT</th><th>Huerto</th><th>Cuadrilla</th><th>Cajas</th><th>Bines</th><th>Kilos</th><th>Estado</th></tr></thead>
+            <tbody>{% for c in pagina %}<tr>
+                <td>{{ c.planilla.fecha }}</td>
+                <td><a href="{% url 'administrador_produccion_trabajador' c.trabajador.pk %}">{{ c.trabajador.nombre_completo }}</a></td>
+                <td>{{ c.trabajador.rut }}</td>
+                <td>{{ c.huerto|default:c.planilla.huerto }}</td>
+                <td>{% if c.trabajador.cuadrilla %}{{ c.trabajador.cuadrilla.nombre }}{% else %}Sin atribución acreditada{% endif %}</td>
+                <td>{{ c.cajas }}</td><td>{{ c.bins }}</td><td>{{ c.kilos }}</td><td>{{ c.get_estado_display }}</td>
+            </tr>{% endfor %}</tbody>
+        </table></div>
+        {% else %}<p class="admin-vacio">No hay producción autorizada.</p>{% endif %}
+    </section>
+    <p class="admin-nota">La productividad por hora requiere asistencia real con entrada y salida. No se usan horarios programados. El registro administrativo de capachos permanece bloqueado.</p>
+    {% endif %}
+</main>
+{% endblock %}
