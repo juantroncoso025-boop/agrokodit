@@ -30,6 +30,7 @@ from .forms import AdministradorPanelForm, RecuperarContrasenaForm
 
 
 logger = logging.getLogger(__name__)
+auth_logger = logging.getLogger('pagina.auth')
 
 
 class RecuperarContrasenaView(PasswordResetView):
@@ -57,6 +58,23 @@ class RecuperarContrasenaView(PasswordResetView):
 
 
 class LoginAgroView(LoginView):
+    def form_invalid(self, form):
+        auth_logger.info('login_stage=form_response result=FAIL')
+        return super().form_invalid(form)
+
+    def form_valid(self, form):
+        try:
+            response = super().form_valid(form)
+        except Exception:
+            auth_logger.exception('login_stage=session_creation result=ERROR')
+            raise
+        auth_logger.info(
+            'login_stage=session_creation result=%s authenticated=%s',
+            'OK' if self.request.user.is_authenticated else 'FAIL',
+            self.request.user.is_authenticated,
+        )
+        return response
+
     def get_success_url(self):
         destino = self.get_redirect_url()
         if destino and urlsplit(destino).path == reverse('aplicacion_offline') and not ofrece_modo_offline(self.request.user):

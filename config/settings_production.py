@@ -98,5 +98,10 @@ LOGGING = {
             'level': 'ERROR',
             'propagate': False,
         },
+        'pagina.auth': {
+            'handlers': ['render_stderr'],
+            'level': 'INFO',
+            'propagate': False,
+        },
     },
 }

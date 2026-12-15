@@ -1,3 +1,5 @@
+import logging
+
 from django import forms
 from django.contrib.admin.forms import AdminAuthenticationForm
 from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, SetPasswordForm, UserChangeForm, UserCreationForm
@@ -15,6 +17,9 @@ from django.utils import timezone
 from decimal import Decimal
 from .identificadores import de_base
 from .nombres import CAMPOS_NOMBRE
+
+
+auth_logger = logging.getLogger('pagina.auth')
 
 
 class AdministradorPanelForm(forms.Form):
@@ -74,6 +79,30 @@ class AutenticacionRutForm(AuthenticationForm):
         'invalid_login': 'El RUT o la contraseña no son correctos.',
         'inactive': 'Esta cuenta está inactiva.',
     }
+
+    def clean(self):
+        raw_username = self.data.get(self.add_prefix('username'), '')
+        try:
+            normalized = normalizar_rut(raw_username) if raw_username != 'admin' else raw_username
+            exists = get_user_model().objects.filter(username=normalized).first()
+            auth_logger.info(
+                'login_stage=pre_authentication rut_normalization=OK user_exists=%s user_active=%s',
+                exists is not None,
+                bool(exists and exists.is_active),
+            )
+        except Exception:
+            auth_logger.info('login_stage=pre_authentication rut_normalization=FAIL')
+        try:
+            cleaned = super().clean()
+        except ValidationError:
+            auth_logger.info('login_stage=authentication result=FAIL form_validation=FAIL')
+            raise
+        authenticated = getattr(self, 'user_cache', None)
+        auth_logger.info(
+            'login_stage=authentication result=%s form_validation=OK',
+            'OK' if authenticated is not None else 'FAIL',
+        )
+        return cleaned
 
 
 class AutenticacionAdminRutForm(AdminAuthenticationForm):
