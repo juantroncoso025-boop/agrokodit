@@ -167,12 +167,12 @@ def _suma_mongodb_compatible(queryset, campo, vacio):
     La existencia se comprueba solo en el caso ambiguo, de modo que un
     resultado no vacío sin alias siga siendo un error visible.
     """
-    resultado = queryset.aggregate(valor=Sum(campo))
-    if 'valor' in resultado:
-        return vacio if resultado['valor'] is None else resultado['valor']
-    if not queryset.exists():
-        return vacio
-    raise RuntimeError(f'La agregación de {campo} no devolvió el alias esperado.')
+    total = None
+    for valor in queryset.values_list(campo, flat=True):
+        if valor is None:
+            continue
+        total = valor if total is None else total + valor
+    return vacio if total is None else total
 
 
 def _comparar(actual, anterior):
