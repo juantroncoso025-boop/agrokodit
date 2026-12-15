@@ -32,6 +32,7 @@ class LoginProduccionIntegracionTests(TestCase):
                 cliente = Client(enforce_csrf_checks=True)
                 cliente.get(reverse('login'), secure=True)
                 csrf = cliente.cookies[settings.CSRF_COOKIE_NAME].value
+                stored_hash_before = get_user_model().objects.get(username=rut).password
                 with self.assertLogs('pagina.auth', level='INFO') as captured:
                     response = cliente.post(
                         reverse('login'),
@@ -46,8 +47,14 @@ class LoginProduccionIntegracionTests(TestCase):
                     )
                 self.assertEqual(response.status_code, 302)
                 self.assertEqual(response.url, reverse('panel'))
+                stored_hash_after = get_user_model().objects.get(username=rut).password
+                self.assertEqual(stored_hash_after, stored_hash_before)
                 logs = '\n'.join(captured.output)
                 self.assertIn('login_stage=pre_authentication', logs)
+                self.assertIn('database_public=False', logs)
+                self.assertIn('atlas_host_expected=False', logs)
+                self.assertIn('connection_vendor=sqlite', logs)
+                self.assertIn('login_stage=check_password result=OK', logs)
                 self.assertIn('login_stage=authentication result=OK', logs)
                 self.assertIn('login_stage=session_creation result=OK', logs)
                 self.assertNotIn(password, logs)

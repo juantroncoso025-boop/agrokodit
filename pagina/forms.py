@@ -1,4 +1,8 @@
+import importlib.metadata
 import logging
+import platform
+import sys
+from urllib.parse import urlsplit
 
 from django import forms
 from django.contrib.admin.forms import AdminAuthenticationForm
@@ -20,6 +24,33 @@ from .nombres import CAMPOS_NOMBRE
 
 
 auth_logger = logging.getLogger('pagina.auth')
+
+
+def _package_version(name):
+    try:
+        return importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return 'no instalado'
+
+
+def _login_configuration_ok():
+    from django.conf import settings
+    from django.db import connection
+
+    database = settings.DATABASES.get('default', {})
+    host = urlsplit(str(database.get('HOST', ''))).hostname
+    return {
+        'database_public': database.get('NAME') == 'agrokodit_public_demo',
+        'atlas_host_expected': host == 'cluster0.0iog1wk.mongodb.net',
+        'connection_vendor': connection.vendor,
+        'backend_count': len(getattr(settings, 'AUTHENTICATION_BACKENDS', ())),
+        'django': _package_version('Django'),
+        'mongo_backend': _package_version('django-mongodb-backend'),
+        'pymongo': _package_version('pymongo'),
+        'python': platform.python_version(),
+        'hashers': len(getattr(settings, 'PASSWORD_HASHERS', ())),
+        'implementation': sys.implementation.name,
+    }
 
 
 class AdministradorPanelForm(forms.Form):
@@ -85,11 +116,30 @@ class AutenticacionRutForm(AuthenticationForm):
         try:
             normalized = normalizar_rut(raw_username) if raw_username != 'admin' else raw_username
             exists = get_user_model().objects.filter(username=normalized).first()
+            configuration = _login_configuration_ok()
             auth_logger.info(
-                'login_stage=pre_authentication rut_normalization=OK user_exists=%s user_active=%s',
+                'login_stage=pre_authentication rut_normalization=OK user_exists=%s user_active=%s '
+                'password_received=%s password_outer_whitespace=%s '
+                'database_public=%s atlas_host_expected=%s connection_vendor=%s '
+                'backend_count=%s hashers=%s django=%s mongo_backend=%s pymongo=%s python=%s implementation=%s',
                 exists is not None,
                 bool(exists and exists.is_active),
+                bool(self.data.get(self.add_prefix('password'))),
+                self.data.get(self.add_prefix('password'), '') != self.data.get(self.add_prefix('password'), '').strip(),
+                configuration['database_public'],
+                configuration['atlas_host_expected'],
+                configuration['connection_vendor'],
+                configuration['backend_count'],
+                configuration['hashers'],
+                configuration['django'],
+                configuration['mongo_backend'],
+                configuration['pymongo'],
+                configuration['python'],
+                configuration['implementation'],
             )
+            from django.contrib.auth.hashers import check_password as verify_password
+            hash_ok = bool(exists and verify_password(self.data.get(self.add_prefix('password'), ''), exists.password))
+            auth_logger.info('login_stage=check_password result=%s', 'OK' if hash_ok else 'FAIL')
         except Exception:
             auth_logger.info('login_stage=pre_authentication rut_normalization=FAIL')
         try:
