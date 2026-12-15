@@ -25,6 +25,7 @@ from .acceso import trabajadores_visibles
 from .auditoria import registrar_accion_segura
 from .cosechas import guardar_con_historial
 from .exportaciones import exportar_tabla
+from .fechas import filtrar_datetime_por_fechas
 from .forms import CosechaForm
 from .precios import VariedadManzanaForm
 from .models import (Cosecha, EntregaCapacho, HistorialCosecha, Planilla,
@@ -131,8 +132,11 @@ def _filtros(request):
 
 
 def _capachos(qs, desde, hasta, datos=None):
-    entregas = EntregaCapacho.objects.select_related('trabajador', 'planilla', 'cosecha').filter(
-        registrada_en__date__range=(desde, hasta), trabajador_id__in=qs.values('trabajador_id')
+    entregas = filtrar_datetime_por_fechas(
+        EntregaCapacho.objects.select_related('trabajador', 'planilla', 'cosecha').filter(
+            trabajador_id__in=qs.values('trabajador_id')
+        ),
+        'registrada_en', desde, hasta,
     )
     if datos:
         if datos.get('huerto'):

@@ -11,6 +11,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from .auditoria import registrar_accion_segura
+from .fechas import filtrar_datetime_por_fechas
 from .exportaciones import exportar_tabla
 from .models import (AsignacionTareaLaboral, Cuadrilla, HistorialIncidencia,
                      HistorialTareaLaboral, IncidenciaLaboral, SeguimientoIncidencia,
@@ -72,7 +73,10 @@ def _filtros(request, qs, tipo):
             desde = date.fromisoformat(p.get('desde', '2000-01-01')); hasta = date.fromisoformat(p.get('hasta', '2100-01-01'))
         except ValueError: raise Http404
         if desde > hasta or (hasta - desde).days > 366: raise Http404
-        qs = qs.filter(**({'fecha_limite__range': (desde, hasta)} if tipo == 'tareas' else {'fecha_acontecimiento__date__range': (desde, hasta)}))
+        if tipo == 'tareas':
+            qs = qs.filter(fecha_limite__range=(desde, hasta))
+        else:
+            qs = filtrar_datetime_por_fechas(qs, 'fecha_acontecimiento', desde, hasta)
     if p.get('vencidas'):
         if p['vencidas'] != '1': raise Http404
         qs = qs.filter(fecha_limite__lt=timezone.localdate()).exclude(estado__in=('completada', 'cancelada'))

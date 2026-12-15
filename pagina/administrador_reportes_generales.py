@@ -16,6 +16,7 @@ from django.views.decorators.http import require_GET
 
 from .auditoria import registrar_accion_segura
 from .exportaciones import exportar_tabla
+from .fechas import filtrar_datetime_por_fechas
 from .models import (
     Asistencia, AuditoriaAccion, BodegaInventario, ContratoLaboral, Cosecha,
     Cuadrilla, DocumentoTrabajador, EntregaCapacho, ExistenciaInventario,
@@ -110,7 +111,8 @@ def _datos(tipo, params, desde, hasta):
         rows = [(x.planilla.fecha, x.trabajador.nombre_completo, x.trabajador.rut, x.variedad.nombre if x.variedad else x.fruta, x.kilos, x.bins, x.cajas, x.planilla.cuartel, x.estado) for x in qs[:MAX_FILAS + 1]]
         cols = ('Fecha', 'Trabajador', 'RUT', 'Variedad', 'Kilos', 'Bines', 'Cajas', 'Planilla', 'Estado')
         kilos = (qs.aggregate(v=Sum('kilos'))['v'] or Decimal('0')).quantize(Decimal('0.01'))
-        indicadores = [('Kilos', kilos, 'kg; fuente Cosecha'), ('Bines', qs.aggregate(v=Sum('bins'))['v'] or 0, 'bines; fuente Cosecha'), ('Capachos', EntregaCapacho.objects.filter(registrada_en__date__range=(desde, hasta)).aggregate(v=Sum('cantidad'))['v'] or 0, 'unidades físicas; fuente EntregaCapacho')]
+        capachos = filtrar_datetime_por_fechas(EntregaCapacho.objects.all(), 'registrada_en', desde, hasta)
+        indicadores = [('Kilos', kilos, 'kg; fuente Cosecha'), ('Bines', qs.aggregate(v=Sum('bins'))['v'] or 0, 'bines; fuente Cosecha'), ('Capachos', capachos.aggregate(v=Sum('cantidad'))['v'] or 0, 'unidades físicas; fuente EntregaCapacho')]
         chart = {'labels': ['Kilos', 'Bines'], 'values': [str(kilos), qs.aggregate(v=Sum('bins'))['v'] or 0]}
     elif tipo == 'planillas':
         qs = Planilla.objects.filter(fecha__range=(desde, hasta)).select_related('creada_por').prefetch_related('trabajadores').order_by('-fecha', '-pk')
@@ -143,7 +145,10 @@ def _datos(tipo, params, desde, hasta):
         indicadores = [('Pendientes', qs.filter(estado='pendiente').count(), 'tareas'), ('Completadas', qs.filter(estado='completada').count(), 'tareas'), ('Cumplimiento', 'N/D', 'denominador documentado solo con tareas finalizadas')]
         chart = {'labels': ['Pendientes', 'En progreso', 'Completadas', 'Canceladas'], 'values': [qs.filter(estado=x).count() for x in ('pendiente', 'en_progreso', 'completada', 'cancelada')]}
     elif tipo == 'incidencias':
-        qs = IncidenciaLaboral.objects.select_related('cuadrilla', 'jefe_responsable').filter(fecha_acontecimiento__date__range=(desde, hasta)).order_by('-fecha_acontecimiento', '-pk')
+        qs = filtrar_datetime_por_fechas(
+            IncidenciaLaboral.objects.select_related('cuadrilla', 'jefe_responsable'),
+            'fecha_acontecimiento', desde, hasta,
+        ).order_by('-fecha_acontecimiento', '-pk')
         rows = [(x.titulo, x.categoria, x.prioridad, x.estado, x.cuadrilla.nombre, x.jefe_responsable.username, (x.fecha_resolucion - x.fecha_registro).total_seconds() / 3600 if x.fecha_resolucion else 'N/D') for x in qs[:MAX_FILAS + 1]]
         cols = ('Incidencia', 'Categoría', 'Prioridad', 'Estado', 'Cuadrilla', 'Responsable', 'Horas resolución')
         indicadores = [('Abiertas', qs.filter(estado__in=('pendiente', 'en_revision')).count(), 'incidencias'), ('Urgentes', qs.filter(prioridad='urgente', estado__in=('pendiente', 'en_revision')).count(), 'incidencias')]
@@ -173,12 +178,12 @@ def _resumen(desde, hasta):
         ('Asistencia efectiva', asist.filter(estado__in=('presente', 'atrasado')).count(), 'registros de Asistencia'),
         ('Ausencias registradas', asist.filter(estado='ausente').count(), 'registros; no incluye sin registro'),
         ('Retrasos', asist.filter(estado='atrasado').count(), 'registros'),
-        ('Capachos', EntregaCapacho.objects.filter(registrada_en__date__range=(desde, hasta)).aggregate(v=Sum('cantidad'))['v'] or 0, 'unidades; EntregaCapacho'),
+        ('Capachos', filtrar_datetime_por_fechas(EntregaCapacho.objects.all(), 'registrada_en', desde, hasta).aggregate(v=Sum('cantidad'))['v'] or 0, 'unidades; EntregaCapacho'),
         ('Kilos', (Cosecha.objects.filter(planilla__fecha__range=(desde, hasta)).aggregate(v=Sum('kilos'))['v'] or Decimal('0')).quantize(Decimal('0.01')), 'kg; Cosecha'),
         ('Bines', Cosecha.objects.filter(planilla__fecha__range=(desde, hasta)).aggregate(v=Sum('bins'))['v'] or 0, 'bines; Cosecha'),
         ('Planillas abiertas', Planilla.objects.filter(cerrada=False).count(), 'planillas'),
         ('Planillas cerradas', Planilla.objects.filter(cerrada=True).count(), 'planillas'),
-        ('Recepciones confirmadas', RecepcionBodega.objects.filter(estado='recibido', fecha__date__range=(desde, hasta)).count(), 'recepciones'),
+        ('Recepciones confirmadas', filtrar_datetime_por_fechas(RecepcionBodega.objects.filter(estado='recibido'), 'fecha', desde, hasta).count(), 'recepciones'),
         ('Existencias confirmadas', ExistenciaInventario.objects.filter(inicializado=True).count(), 'saldos; sin stock ficticio'),
         ('Tareas pendientes', TareaLaboral.objects.filter(estado='pendiente').count(), 'tareas'),
         ('Incidencias abiertas', IncidenciaLaboral.objects.filter(estado__in=('pendiente', 'en_revision')).count(), 'incidencias'),

@@ -19,7 +19,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from .acceso import cuadrillas_jefe, ficha_personal
-from .fechas import limites_dia_local
+from .fechas import filtrar_datetime_por_fechas, limites_dia_local
 from .identificadores import publico
 from .models import (Asistencia, AsignacionHorario, AsignacionTareaLaboral, Cosecha, EntregaCapacho,
                       HistorialAsignacion, HistorialAsistencia, HistorialIncidencia, HistorialTareaLaboral,
@@ -883,7 +883,7 @@ def incidencias(request):
             raise Http404 from None
         if desde > hasta or (hasta - desde).days > 366:
             raise Http404
-        incidencias_qs = incidencias_qs.filter(fecha_acontecimiento__date__range=(desde, hasta))
+        incidencias_qs = filtrar_datetime_por_fechas(incidencias_qs, 'fecha_acontecimiento', desde, hasta)
     incidencias_qs = incidencias_qs.order_by('-fecha_acontecimiento', '-fecha_registro', '-pk')
     hoy = timezone.localdate()
     indicadores = {
@@ -893,7 +893,7 @@ def incidencias(request):
         'Resueltas': base_qs.filter(estado=IncidenciaLaboral.Estado.RESUELTA).count(),
         'Canceladas': base_qs.filter(estado=IncidenciaLaboral.Estado.CANCELADA).count(),
         'Urgentes sin resolver': base_qs.filter(prioridad=IncidenciaLaboral.Prioridad.URGENTE).exclude(estado__in=(IncidenciaLaboral.Estado.RESUELTA, IncidenciaLaboral.Estado.CANCELADA)).count(),
-        'Registradas hoy': base_qs.filter(fecha_registro__date=hoy).count(),
+        'Registradas hoy': filtrar_datetime_por_fechas(base_qs, 'fecha_registro', hoy, hoy).count(),
     }
     categorias = list(base_qs.values('categoria').annotate(total=Count('pk')).order_by('categoria'))
     cuadrillas_grafico = list(base_qs.values('cuadrilla__nombre').annotate(total=Count('pk')).order_by('cuadrilla__nombre'))
@@ -1215,7 +1215,10 @@ def mi_asistencia(request):
         desde_v, hasta_v = max(vacacion.desde, inicio), min(vacacion.hasta, fin)
         vacaciones.update(desde_v + timedelta(days=i) for i in range((hasta_v - desde_v).days + 1))
     permisos = set()
-    for permiso in PermisoLaboral.objects.filter(trabajador=trabajador, estado='registrado', desde__date__lte=fin, hasta__date__gte=inicio):
+    inicio_dt, fin_dt = limites_dia_local(inicio)[0], limites_dia_local(fin)[1]
+    for permiso in PermisoLaboral.objects.filter(
+        trabajador=trabajador, estado='registrado', desde__lt=fin_dt, hasta__gte=inicio_dt,
+    ):
         desde_p, hasta_p = max(permiso.desde.date(), inicio), min(permiso.hasta.date(), fin)
         permisos.update(desde_p + timedelta(days=i) for i in range((hasta_p - desde_p).days + 1))
     licencias = set()
@@ -1674,8 +1677,9 @@ def _jornadas_asistencia_autorizadas(personas, evidencia, inicio, fin):
     vacaciones = list(VacacionLaboral.objects.filter(
         trabajador_id__in=evidencia, activa=True, desde__lte=fin, hasta__gte=inicio,
     ).values_list('trabajador_id', 'desde', 'hasta'))
+    inicio_dt, fin_dt = limites_dia_local(inicio)[0], limites_dia_local(fin)[1]
     permisos = list(PermisoLaboral.objects.filter(
-        trabajador_id__in=evidencia, estado='registrado', desde__date__lte=fin, hasta__date__gte=inicio,
+        trabajador_id__in=evidencia, estado='registrado', desde__lt=fin_dt, hasta__gte=inicio_dt,
     ).values_list('trabajador_id', 'desde', 'hasta'))
     licencias = list(LicenciaLaboral.objects.filter(
         trabajador_id__in=evidencia, estado='registrada', desde__lte=fin, hasta__gte=inicio,

@@ -20,6 +20,7 @@ from django.views.decorators.http import require_GET
 
 from .auditoria import registrar_accion_segura
 from .exportaciones import exportar_tabla
+from .fechas import filtrar_datetime_por_fechas
 from .models import (
     AuditoriaAccion, HistorialAsignacion, HistorialAsistencia,
     HistorialContrato, HistorialCosecha, HistorialDocumento,
@@ -93,10 +94,7 @@ def _filtros(request):
 def _auditoria_rows(request):
     desde, hasta, modulo = _filtros(request)
     qs = AuditoriaAccion.objects.select_related('usuario').order_by('-fecha', '-pk')
-    if desde:
-        qs = qs.filter(fecha__date__gte=desde)
-    if hasta:
-        qs = qs.filter(fecha__date__lte=hasta)
+    qs = filtrar_datetime_por_fechas(qs, 'fecha', desde, hasta)
     if modulo:
         qs = qs.filter(modulo=modulo)
     if request.GET.get('accion'):

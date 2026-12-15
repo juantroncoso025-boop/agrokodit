@@ -21,6 +21,7 @@ from django.views.decorators.http import require_GET
 
 from .auditoria import registrar_accion_segura
 from .exportaciones import exportar_tabla
+from .fechas import filtrar_datetime_por_fechas, limites_dia_local
 from .models import (
     AsignacionHorario, Asistencia, BodegaInventario, ContratoLaboral, Cosecha, Cuadrilla,
     EntregaCapacho, ExistenciaInventario, Huerto, IncidenciaLaboral,
@@ -87,8 +88,9 @@ def _query_data(params):
     cosechas = Cosecha.objects.select_related('trabajador', 'planilla', 'variedad').filter(
         planilla__fecha__range=(desde, hasta), trabajador_id__in=ids,
     )
-    entregas = EntregaCapacho.objects.select_related('trabajador', 'planilla').filter(
-        registrada_en__date__range=(desde, hasta), trabajador_id__in=ids,
+    entregas = filtrar_datetime_por_fechas(
+        EntregaCapacho.objects.select_related('trabajador', 'planilla').filter(trabajador_id__in=ids),
+        'registrada_en', desde, hasta,
     )
     if params.get('variedad'):
         cosechas = cosechas.filter(variedad_id=params['variedad'])
@@ -99,9 +101,9 @@ def _query_data(params):
             planillas = planillas.filter(huerto__iexact=huerto)
     if params.get('cuadrilla'):
         planillas = planillas.filter(trabajadores__cuadrilla_id=params['cuadrilla']).distinct()
-    recepciones = RecepcionBodega.objects.filter(fecha__date__range=(desde, hasta))
+    recepciones = filtrar_datetime_por_fechas(RecepcionBodega.objects.all(), 'fecha', desde, hasta)
     tareas = TareaLaboral.objects.filter(fecha_limite__range=(desde, hasta))
-    incidencias = IncidenciaLaboral.objects.filter(fecha_acontecimiento__date__range=(desde, hasta))
+    incidencias = filtrar_datetime_por_fechas(IncidenciaLaboral.objects.all(), 'fecha_acontecimiento', desde, hasta)
     return desde, hasta, trabajadores, asistencia, cosechas, entregas, planillas, recepciones, tareas, incidencias
 
 
@@ -124,8 +126,10 @@ def _jornadas_acreditadas(trabajadores, asistencia, desde, hasta):
     vacaciones = list(VacacionLaboral.objects.filter(
         trabajador_id__in=ids, activa=True, desde__lte=hasta, hasta__gte=desde,
     ))
+    _, fin_exclusivo = limites_dia_local(hasta)
+    inicio, _ = limites_dia_local(desde)
     permisos = list(PermisoLaboral.objects.filter(
-        trabajador_id__in=ids, estado='registrado', desde__date__lte=hasta, hasta__date__gte=desde,
+        trabajador_id__in=ids, estado='registrado', desde__lt=fin_exclusivo, hasta__gte=inicio,
     ))
     licencias = list(LicenciaLaboral.objects.filter(
         trabajador_id__in=ids, estado='registrada', desde__lte=hasta, hasta__gte=desde,

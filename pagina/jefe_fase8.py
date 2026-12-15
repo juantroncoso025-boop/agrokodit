@@ -22,6 +22,7 @@ from django.views.decorators.http import require_GET
 
 from .acceso import cuadrillas_jefe, ficha_personal
 from .auditoria import registrar_accion_segura
+from .fechas import filtrar_datetime_por_fechas, limites_dia_local
 from .exportaciones import exportar_tabla
 from .jefe import inicios_acreditados
 from .models import (Asistencia, AsignacionTareaLaboral, AuditoriaAccion,
@@ -99,7 +100,10 @@ def _filtrar_personas(request, personas):
 
 def _prod(persona_ids, inicio, fin, evidencia=None):
     cosechas = Cosecha.objects.filter(trabajador_id__in=persona_ids, planilla__fecha__range=(inicio, fin)).select_related('trabajador', 'planilla')
-    entregas = EntregaCapacho.objects.filter(trabajador_id__in=persona_ids, registrada_en__date__range=(inicio, fin)).select_related('trabajador')
+    entregas = filtrar_datetime_por_fechas(
+        EntregaCapacho.objects.filter(trabajador_id__in=persona_ids).select_related('trabajador'),
+        'registrada_en', inicio, fin,
+    )
     datos = {pk: {'kilos': Decimal('0.00'), 'bines': 0, 'capachos': 0} for pk in persona_ids}
     for x in cosechas:
         if evidencia:
@@ -135,8 +139,9 @@ def _jornadas_autorizadas(personas, evidencia, inicio, fin):
     vacaciones = set(VacacionLaboral.objects.filter(
         trabajador_id__in=evidencia, activa=True, desde__lte=fin_real, hasta__gte=inicio,
     ).values_list('trabajador_id', 'desde', 'hasta'))
+    inicio_dt, fin_dt = limites_dia_local(inicio)[0], limites_dia_local(fin_real)[1]
     permisos = set(PermisoLaboral.objects.filter(
-        trabajador_id__in=evidencia, estado='registrado', desde__date__lte=fin_real, hasta__date__gte=inicio,
+        trabajador_id__in=evidencia, estado='registrado', desde__lt=fin_dt, hasta__gte=inicio_dt,
     ).values_list('trabajador_id', 'desde', 'hasta'))
     licencias = set(LicenciaLaboral.objects.filter(
         trabajador_id__in=evidencia, estado='registrada', desde__lte=fin_real, hasta__gte=inicio,
@@ -187,7 +192,10 @@ def _filas(request):
     if request.GET.get('categoria'): tareas = tareas.filter(categoria=request.GET['categoria'])
     if request.GET.get('estado'): tareas = tareas.filter(estado=request.GET['estado'])
     if request.GET.get('prioridad'): tareas = tareas.filter(prioridad=request.GET['prioridad'])
-    incidencias = IncidenciaLaboral.objects.filter(jefe_responsable=request.user, cuadrilla__in=cuadrillas, fecha_acontecimiento__date__range=(inicio, fin)).select_related('trabajador', 'cuadrilla')
+    incidencias = filtrar_datetime_por_fechas(
+        IncidenciaLaboral.objects.filter(jefe_responsable=request.user, cuadrilla__in=cuadrillas).select_related('trabajador', 'cuadrilla'),
+        'fecha_acontecimiento', inicio, fin,
+    )
     if request.GET.get('categoria'): incidencias = incidencias.filter(categoria=request.GET['categoria'])
     if request.GET.get('estado'): incidencias = incidencias.filter(estado=request.GET['estado'])
     if request.GET.get('prioridad'): incidencias = incidencias.filter(prioridad=request.GET['prioridad'])
@@ -284,15 +292,15 @@ def _eventos(request, trabajador_id=None):
     if trabajador_id is not None and trabajador_id not in ids: raise Http404
     if trabajador_id: ids = [trabajador_id]
     eventos = []
-    for h in HistorialAsistencia.objects.filter(asistencia__trabajador_id__in=ids, fecha__date__range=(inicio, fin)).select_related('asistencia__trabajador', 'responsable'):
+    for h in filtrar_datetime_por_fechas(HistorialAsistencia.objects.filter(asistencia__trabajador_id__in=ids).select_related('asistencia__trabajador', 'responsable'), 'fecha', inicio, fin):
         eventos.append((h.fecha, 'Asistencia', h.accion, h.asistencia.trabajador, h.responsable, h.cambios, h.cambios, h.asistencia.origen))
-    for h in HistorialCosecha.objects.filter(cosecha__trabajador_id__in=ids, fecha__date__range=(inicio, fin)).select_related('cosecha__trabajador', 'responsable'):
+    for h in filtrar_datetime_por_fechas(HistorialCosecha.objects.filter(cosecha__trabajador_id__in=ids).select_related('cosecha__trabajador', 'responsable'), 'fecha', inicio, fin):
         eventos.append((h.fecha, 'Producción', h.accion, h.cosecha.trabajador, h.responsable, {}, h.cambios, h.cosecha.origen))
-    for h in HistorialAsignacion.objects.filter(trabajador_id__in=ids, fecha__date__range=(inicio, fin)).select_related('trabajador', 'usuario_responsable'):
+    for h in filtrar_datetime_por_fechas(HistorialAsignacion.objects.filter(trabajador_id__in=ids).select_related('trabajador', 'usuario_responsable'), 'fecha', inicio, fin):
         eventos.append((h.fecha, 'Asignaciones', 'cambio_asignacion', h.trabajador, h.usuario_responsable, h.asignacion_anterior, h.asignacion_nueva, 'manual'))
-    for h in HistorialTareaLaboral.objects.filter(tarea__cuadrilla__in=cuadrillas, fecha__date__range=(inicio, fin)).select_related('tarea__cuadrilla', 'usuario'):
+    for h in filtrar_datetime_por_fechas(HistorialTareaLaboral.objects.filter(tarea__cuadrilla__in=cuadrillas).select_related('tarea__cuadrilla', 'usuario'), 'fecha', inicio, fin):
         eventos.append((h.fecha, 'Tareas', h.accion, None, h.usuario, h.valores_anteriores, h.valores_nuevos, 'manual'))
-    for h in HistorialIncidencia.objects.filter(incidencia__cuadrilla__in=cuadrillas, fecha__date__range=(inicio, fin)).select_related('incidencia__trabajador', 'usuario'):
+    for h in filtrar_datetime_por_fechas(HistorialIncidencia.objects.filter(incidencia__cuadrilla__in=cuadrillas).select_related('incidencia__trabajador', 'usuario'), 'fecha', inicio, fin):
         if h.incidencia.trabajador_id and h.incidencia.trabajador_id not in ids: continue
         eventos.append((h.fecha, 'Incidencias', h.accion, h.incidencia.trabajador, h.usuario, h.valores_anteriores, h.valores_nuevos, 'manual'))
     eventos.sort(key=lambda x: (x[0], getattr(x[3], 'pk', 0)), reverse=True)

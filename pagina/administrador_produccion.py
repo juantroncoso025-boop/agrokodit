@@ -22,6 +22,7 @@ from django.views.decorators.http import require_GET
 
 from .auditoria import registrar_accion_segura
 from .exportaciones import exportar_tabla
+from .fechas import filtrar_datetime_por_fechas
 from .models import (Asistencia, Cosecha, Cuadrilla, EntregaCapacho,
                      HistorialCosecha, Huerto, Planilla, Trabajador,
                      VariedadManzana)
@@ -118,9 +119,12 @@ def _query(datos, desde, hasta):
 
 
 def _capachos(registros, desde, hasta):
-    return EntregaCapacho.objects.select_related('trabajador', 'planilla').filter(
-        registrada_en__date__range=(desde, hasta), planilla__cosechas__in=registros,
-    ).distinct()
+    return filtrar_datetime_por_fechas(
+        EntregaCapacho.objects.select_related('trabajador', 'planilla').filter(
+            planilla__cosechas__in=registros,
+        ).distinct(),
+        'registrada_en', desde, hasta,
+    )
 
 
 def _horas(registros):

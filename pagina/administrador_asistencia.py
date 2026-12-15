@@ -24,6 +24,7 @@ from .acceso import trabajadores_visibles
 from .asistencias_atlas import guardar_con_historial
 from .auditoria import registrar_accion_segura
 from .exportaciones import exportar_tabla
+from .fechas import limites_dia_local
 from .jornadas import DIAS_SEMANA
 from .models import (AsignacionHorario, Asistencia, HistorialAsistencia,
                      LicenciaLaboral, PermisoLaboral, Trabajador,
@@ -158,7 +159,11 @@ def _filtros(request):
 def _justificada(trabajador_id, fecha):
     if VacacionLaboral.objects.filter(trabajador_id=trabajador_id, activa=True, desde__lte=fecha, hasta__gte=fecha).exists():
         return 'vacaciones'
-    if PermisoLaboral.objects.filter(trabajador_id=trabajador_id, estado='registrado', desde__date__lte=fecha, hasta__date__gte=fecha).exists():
+    inicio, fin_exclusivo = limites_dia_local(fecha)
+    if PermisoLaboral.objects.filter(
+        trabajador_id=trabajador_id, estado='registrado',
+        desde__lt=fin_exclusivo, hasta__gte=inicio,
+    ).exists():
         return 'permiso'
     if LicenciaLaboral.objects.filter(trabajador_id=trabajador_id, estado='registrada', desde__lte=fecha, hasta__gte=fecha).exists():
         return 'licencia'

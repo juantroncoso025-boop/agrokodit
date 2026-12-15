@@ -10,7 +10,6 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db import DatabaseError
 from django.db.models import Count, Q, Sum
-from django.db.models.functions import TruncDate
 from django.shortcuts import render, redirect
 from django.http import Http404
 from django.utils import timezone
@@ -22,6 +21,7 @@ from .roles import (ADMINISTRADOR, GERENCIA, ENCARGADO_ASISTENCIA, ENCARGADO_BOD
                     obtener_rol, panel_de_rol, roles_requeridos, puede)
 from .operaciones import MODULOS, contexto
 from .acceso import ficha_personal, ofrece_modo_offline, registros_visibles
+from .fechas import filtrar_datetime_por_fechas
 from .models import (Asistencia, Cosecha, Cuadrilla, EntregaCapacho, IncidenciaLaboral,
                      Planilla, RecepcionBodega, TareaLaboral, Trabajador, Huerto)
 from django.urls import reverse
@@ -188,7 +188,9 @@ def panel_administrador(request):
         cosechas = cosechas.filter(Q(huerto__iexact=huerto.nombre) | Q(planilla__huerto__iexact=huerto.nombre))
     if cuadrilla:
         cosechas = cosechas.filter(trabajador__cuadrilla=cuadrilla)
-    entregas = EntregaCapacho.objects.filter(registrada_en__date__range=(desde, hasta), trabajador_id__in=trabajador_ids)
+    entregas = filtrar_datetime_por_fechas(
+        EntregaCapacho.objects.filter(trabajador_id__in=trabajador_ids), 'registrada_en', desde, hasta,
+    )
     if huerto:
         entregas = entregas.filter(planilla__huerto__iexact=huerto.nombre)
     if cuadrilla:
@@ -201,11 +203,11 @@ def panel_administrador(request):
     if planillera:
         planillas = planillas.filter(creada_por=planillera)
     planillas = planillas.distinct()
-    recepciones = RecepcionBodega.objects.filter(fecha__date__range=(desde, hasta))
+    recepciones = filtrar_datetime_por_fechas(RecepcionBodega.objects.all(), 'fecha', desde, hasta)
     if huerto:
         recepciones = recepciones.filter(huerto__iexact=huerto.nombre)
     tareas = TareaLaboral.objects.filter(fecha_limite__range=(desde, hasta))
-    incidencias = IncidenciaLaboral.objects.filter(fecha_acontecimiento__date__range=(desde, hasta))
+    incidencias = filtrar_datetime_por_fechas(IncidenciaLaboral.objects.all(), 'fecha_acontecimiento', desde, hasta)
     if huerto:
         tareas = tareas.filter(huerto=huerto)
         incidencias = incidencias.filter(huerto=huerto)

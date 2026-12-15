@@ -14,6 +14,7 @@ from django.views.decorators.http import require_http_methods, require_GET
 
 from .acceso import trabajadores_visibles
 from .auditoria import registrar_accion_segura
+from .fechas import limites_dia_local
 from .models import (AsignacionHorario, Asistencia, ContratoLaboral, Cuadrilla,
                      HistorialJornadaLaboral, HorarioLaboral, Huerto,
                      LicenciaLaboral, PermisoLaboral, TurnoLaboral,
@@ -316,7 +317,11 @@ def panel(request):
     asignaciones = AsignacionHorario.objects.select_related('trabajador', 'horario', 'turno').filter(
         trabajador__in=trabajadores, desde__lte=fecha).filter(Q(hasta__isnull=True) | Q(hasta__gte=fecha))
     vacaciones = VacacionLaboral.objects.filter(trabajador__in=trabajadores, activa=True, desde__lte=fecha, hasta__gte=fecha)
-    permisos = PermisoLaboral.objects.filter(trabajador__in=trabajadores, estado='registrado', desde__date__lte=fecha, hasta__date__gte=fecha)
+    inicio, fin_exclusivo = limites_dia_local(fecha)
+    permisos = PermisoLaboral.objects.filter(
+        trabajador__in=trabajadores, estado='registrado',
+        desde__lt=fin_exclusivo, hasta__gte=inicio,
+    )
     licencias = LicenciaLaboral.objects.filter(trabajador__in=trabajadores, estado='registrada', desde__lte=fecha, hasta__gte=fecha)
     asistencia = {a.trabajador_id: a for a in Asistencia.objects.filter(trabajador__in=trabajadores, fecha=fecha)}
     datos = _base(request)

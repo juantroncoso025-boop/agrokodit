@@ -22,6 +22,7 @@ from .models import Cosecha, OperacionOffline, Planilla, Trabajador
 from .forms import CorreccionEntregaPlanilleroForm
 from .cosechas import guardar_con_historial as guardar_cosecha_con_historial
 from .auditoria import registrar_accion_segura
+from .fechas import filtrar_datetime_por_fechas
 from .transacciones import obtener_bloqueado
 from .nombres import buscar_trabajadores
 from .operaciones import contexto
@@ -312,10 +313,10 @@ def _planillas_planillero(usuario):
 def _operaciones_pendientes(planilla):
     # Las operaciones recibidas por el servidor quedan con resultado. Un
     # comprobante vacío representa el único estado pendiente persistido aquí.
-    return OperacionOffline.objects.filter(
+    return filtrar_datetime_por_fechas(OperacionOffline.objects.filter(
         usuario=planilla.creada_por, modulo__in=('planillero_prod', 'planillero_kilos_bines', 'capachos_qr'),
-        resultado={}, creada_en__date=planilla.fecha,
-    ).count()
+        resultado={},
+    ), 'creada_en', planilla.fecha, planilla.fecha).count()
 
 
 @roles_requeridos(PLANILLERO, ADMINISTRADOR)
