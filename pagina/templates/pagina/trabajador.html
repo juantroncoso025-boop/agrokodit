@@ -2,12 +2,14 @@
 {% block asistencia_personal_panel %}{% endblock %}
 {% block encabezado_rol %}Mi asistencia y producción personal{% endblock %}
 {% block resumen_panel %}
+{% if tiene_ficha_personal %}
 <section class="alcance-panel" aria-labelledby="titulo-mi-asistencia">
     <h2 id="titulo-mi-asistencia">Mi asistencia</h2>
     <p>Mi asistencia de hoy y tu calendario mensual se actualizan con los registros de la planillera.</p>
     <p>Estado de hoy: <strong>{% if asistencia_hoy %}{{ asistencia_hoy.get_estado_display }}{% else %}Sin registro{% endif %}</strong></p>
     <a class="boton" href="{% url 'asistencia_personal' %}">Abrir calendario de asistencia</a>
 </section>
+{% endif %}
 <section aria-labelledby="titulo-mi-produccion">
     <h2 id="titulo-mi-produccion">Mi producción</h2>
     <dl class="resumen-panel">
@@ -22,16 +24,20 @@
 </section>
 {% endblock %}
 {% block indice_panel %}
+{% if tiene_ficha_personal %}
 <a href="#modulo-asistencia">Mi asistencia</a>
+{% endif %}
 <a href="#modulo-produccion">Mi producción</a>
 {% endblock %}
 {% block funciones_panel %}
+{% if tiene_ficha_personal %}
 <section id="modulo-asistencia" class="modulo-panel tarjeta-modulo" aria-labelledby="titulo-modulo-asistencia">
     <span class="etiqueta">Asistencia</span>
     <h3 id="titulo-modulo-asistencia">Mi asistencia</h3>
     <p>Consulta tu calendario mensual. Los registros los actualiza la planillera.</p>
     <div class="acciones-modulo"><a class="boton" href="{% url 'asistencia_personal' %}">Abrir mi asistencia</a></div>
 </section>
+{% endif %}
 <section id="modulo-produccion" class="modulo-panel tarjeta-modulo" aria-labelledby="titulo-modulo-produccion">
     <span class="etiqueta">Producción</span>
     <h3 id="titulo-modulo-produccion">Mi producción</h3>

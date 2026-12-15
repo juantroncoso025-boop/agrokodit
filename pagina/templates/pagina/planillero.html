@@ -28,8 +28,8 @@
     <p>Registra y acumula la producción diaria de cada cosechero.</p>
     <a class="boton" href="{% url 'registrar_produccion_planillero' %}">Registrar producción</a>
 </section>
-<section id="modulo-asistencia-propia" class="modulo-panel tarjeta-modulo" aria-labelledby="titulo-asistencia-propia">
+{% if tiene_ficha_personal %}<section id="modulo-asistencia-propia" class="modulo-panel tarjeta-modulo" aria-labelledby="titulo-asistencia-propia">
     <span class="etiqueta">Consulta personal</span><h3 id="titulo-asistencia-propia">Mi asistencia</h3><p>Consulta tu asistencia. Esta pantalla es solo de lectura.</p><a class="boton" href="{% url 'asistencia_personal' %}">Consultar mi asistencia</a>
-</section>
+</section>{% endif %}
 {% endblock %}
-{% block indice_panel %}<a href="#modulo-jornada-planillero">Jornada diaria</a><a href="#modulo-asistencia-planillero">Asistencia de trabajadores</a><a href="#modulo-cosecha-planillero">Cosechas</a><a href="#modulo-produccion-diaria">Registro de kilos y bines</a><a href="#modulo-asistencia-propia">Mi asistencia</a>{% endblock %}
+{% block indice_panel %}<a href="#modulo-jornada-planillero">Jornada diaria</a><a href="#modulo-asistencia-planillero">Asistencia de trabajadores</a><a href="#modulo-cosecha-planillero">Cosechas</a><a href="#modulo-produccion-diaria">Registro de kilos y bines</a>{% if tiene_ficha_personal %}<a href="#modulo-asistencia-propia">Mi asistencia</a>{% endif %}{% endblock %}

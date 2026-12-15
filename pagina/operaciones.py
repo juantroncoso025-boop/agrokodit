@@ -16,7 +16,10 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST, require_http_methods, require_GET
 from django.views.decorators.cache import never_cache
 
-from .acceso import es_encargado_produccion, exigir_edicion, ofrece_modo_offline, puede_asignar_rol_laboral, puede_consultar_precios, puede_editar, puede_gestionar_bodega, puede_registrar_cosecha_qr, registros_visibles
+from .acceso import (es_encargado_produccion, exigir_edicion, ficha_personal,
+                     ofrece_modo_offline, puede_asignar_rol_laboral,
+                     puede_consultar_precios, puede_editar, puede_gestionar_bodega,
+                     puede_registrar_cosecha_qr, registros_visibles)
 from .forms import (AsistenciaForm, CosechaForm, FiltroAsistenciaForm, FiltroCosechasForm,
                     FiltroReporteForm, FiltroTrabajadorForm, FiltroTrabajadorRHForm,
                     PlanillaForm, TrabajadorForm)
@@ -39,6 +42,7 @@ MODULOS = {
 
 def contexto(usuario):
     rol = obtener_rol(usuario)
+    tiene_ficha_personal = ficha_personal(usuario) is not None
     if rol == JEFE_CUADRILLA:
         return {'rol': rol, 'menu': [{'titulo': 'Mi panel', 'url': reverse('panel')},
                                      {'titulo': 'Mi cuadrilla', 'url': reverse('jefe_mi_cuadrilla')}],
@@ -54,7 +58,7 @@ def contexto(usuario):
                 {'titulo': 'Asistencia de trabajadores', 'url': reverse('lista_modulo', args=['planillas'])},
                 {'titulo': 'Cosechas', 'url': reverse('registrar_cosecha_planillero')},
                 {'titulo': 'Registro de kilos y bines', 'url': reverse('registrar_produccion_planillero')},
-                {'titulo': 'Mi asistencia', 'url': reverse('asistencia_personal')},
+                *([{'titulo': 'Mi asistencia', 'url': reverse('asistencia_personal')}] if tiene_ficha_personal else []),
             ],
             'gestiona_usuarios': False,
             'atlas_principal': getattr(settings, 'MONGODB_ACTIVO', False),
@@ -64,13 +68,14 @@ def contexto(usuario):
             'gestiona_precios': False,
             'consulta_precios': False,
             'ofrece_offline': ofrece_modo_offline(usuario),
+            'tiene_ficha_personal': tiene_ficha_personal,
         }
     if rol == COSECHERO:
         return {
             'rol': rol,
             'menu': [
                 {'titulo': 'Mi panel', 'url': reverse('panel')},
-                {'titulo': 'Mi asistencia', 'url': reverse('asistencia_personal')},
+                *([{'titulo': 'Mi asistencia', 'url': reverse('asistencia_personal')}] if tiene_ficha_personal else []),
                 {'titulo': 'Mi producción', 'url': reverse('historial_cosechas')},
             ],
             'gestiona_usuarios': False,
@@ -81,6 +86,7 @@ def contexto(usuario):
             'gestiona_precios': False,
             'consulta_precios': False,
             'ofrece_offline': ofrece_modo_offline(usuario),
+            'tiene_ficha_personal': tiene_ficha_personal,
         }
     if rol == GERENCIA:
         return {
@@ -136,6 +142,7 @@ def contexto(usuario):
         'gestiona_precios': rol == ADMINISTRADOR,
         'consulta_precios': consulta_precios,
         'ofrece_offline': ofrece_modo_offline(usuario),
+        'tiene_ficha_personal': tiene_ficha_personal,
     }
 
 

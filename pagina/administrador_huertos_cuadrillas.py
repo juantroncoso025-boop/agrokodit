@@ -280,7 +280,7 @@ def asignar_multiples(request):
 @never_cache
 def detalle_huerto(request, pk):
     exigir_administrador(request.user)
-    objeto = get_object_or_404(Huerto.objects.prefetch_related('trabajadores', 'cuadrillas'), pk=pk)
+    objeto = get_object_or_404(Huerto, pk=pk)
     cosechas = Cosecha.objects.filter(huerto__iexact=objeto.nombre)
     entregas = EntregaCapacho.objects.filter(planilla__huerto__iexact=objeto.nombre)
     return render(request, 'pagina/administrador_huertos_cuadrillas_detalle.html', _contexto(request, huerto=objeto, produccion_kilos=cosechas.aggregate(total=Sum('kilos'))['total'] or Decimal('0'), produccion_bins=cosechas.aggregate(total=Sum('bins'))['total'] or 0, capachos=entregas.aggregate(total=Sum('cantidad'))['total'] or 0))
@@ -290,7 +290,7 @@ def detalle_huerto(request, pk):
 @never_cache
 def detalle_cuadrilla(request, pk):
     exigir_administrador(request.user)
-    objeto = get_object_or_404(Cuadrilla.objects.select_related('huerto', 'responsable').prefetch_related('trabajadores'), pk=pk)
+    objeto = get_object_or_404(Cuadrilla.objects.select_related('huerto', 'responsable'), pk=pk)
     ids = objeto.trabajadores.values('pk')
     cosechas = Cosecha.objects.filter(trabajador_id__in=ids)
     entregas = EntregaCapacho.objects.filter(trabajador_id__in=ids)
@@ -302,7 +302,7 @@ def detalle_cuadrilla(request, pk):
 def planilleras(request):
     exigir_administrador(request.user)
     User = __import__('django.contrib.auth', fromlist=['get_user_model']).get_user_model()
-    cuentas = User.objects.filter(is_active=True, groups__name=PLANILLERO).distinct().prefetch_related('huertos_asignados')
+    cuentas = User.objects.filter(is_active=True, groups__name=PLANILLERO).distinct()
     filas = []
     for cuenta in cuentas:
         trabajadores = Trabajador.objects.filter(planillera=cuenta, activo=True)

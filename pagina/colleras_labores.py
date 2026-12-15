@@ -45,7 +45,7 @@ def _puede_gestionar_colleras(usuario):
 
 def _labores_qs(usuario):
     rol = _rol(usuario)
-    qs = LaborAgricola.objects.select_related('huerto', 'cuadrilla', 'collera', 'responsable').prefetch_related('asignaciones__trabajador')
+    qs = LaborAgricola.objects.select_related('huerto', 'cuadrilla', 'collera', 'responsable')
     if rol in (ADMINISTRADOR, GERENCIA, RECURSOS_HUMANOS):
         return qs
     if rol == JEFE_CUADRILLA:

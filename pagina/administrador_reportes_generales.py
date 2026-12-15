@@ -115,7 +115,7 @@ def _datos(tipo, params, desde, hasta):
         indicadores = [('Kilos', kilos, 'kg; fuente Cosecha'), ('Bines', qs.aggregate(v=Sum('bins'))['v'] or 0, 'bines; fuente Cosecha'), ('Capachos', capachos.aggregate(v=Sum('cantidad'))['v'] or 0, 'unidades físicas; fuente EntregaCapacho')]
         chart = {'labels': ['Kilos', 'Bines'], 'values': [str(kilos), qs.aggregate(v=Sum('bins'))['v'] or 0]}
     elif tipo == 'planillas':
-        qs = Planilla.objects.filter(fecha__range=(desde, hasta)).select_related('creada_por').prefetch_related('trabajadores').order_by('-fecha', '-pk')
+        qs = Planilla.objects.filter(fecha__range=(desde, hasta)).select_related('creada_por').order_by('-fecha', '-pk')
         rows = [(x.fecha, x.cuartel, x.huerto, x.creada_por.username, 'Cerrada' if x.cerrada else 'Abierta', x.trabajadores.count(), x.cosechas.count(), x.entregas_capachos.count()) for x in qs[:MAX_FILAS + 1]]
         cols = ('Fecha', 'Cuartel', 'Huerto', 'Planillera/cuenta', 'Estado', 'Trabajadores', 'Cosechas', 'Entregas capacho')
         indicadores = [('Abiertas', qs.filter(cerrada=False).count(), 'planillas'), ('Cerradas', qs.filter(cerrada=True).count(), 'planillas')]

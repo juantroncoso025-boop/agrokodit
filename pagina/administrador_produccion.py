@@ -135,12 +135,12 @@ def _horas(registros):
 
 
 def _resumen(registros, capachos, horas):
-    kilos = registros.aggregate(valor=Sum('kilos'))['valor'] or Decimal('0.00')
-    bins = registros.aggregate(valor=Sum('bins'))['valor'] or 0
+    kilos = _suma_mongodb_compatible(registros, 'kilos', Decimal('0.00'))
+    bins = _suma_mongodb_compatible(registros, 'bins', 0)
     trabajadores = registros.values_list('trabajador_id', flat=True).distinct()
     jornadas = registros.values('planilla__fecha').distinct().count()
     horas_total = sum((valor for valor in horas.values()), Decimal('0.00'))
-    capachos_total = capachos.aggregate(valor=Sum('cantidad'))['valor'] or 0
+    capachos_total = _suma_mongodb_compatible(capachos, 'cantidad', 0)
     personas = len(set(trabajadores))
     promedio = lambda valor: (Decimal(valor) / Decimal(personas)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP) if personas else None
     return {
@@ -157,6 +157,22 @@ def _resumen(registros, capachos, horas):
         'kilos_hora': (kilos / horas_total).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP) if horas_total else None,
         'bins_hora': (Decimal(bins) / horas_total).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP) if horas_total else None,
     }
+
+
+def _suma_mongodb_compatible(queryset, campo, vacio):
+    """Devuelve una suma sin asumir una clave inexistente en MongoDB vacío.
+
+    django-mongodb-backend 5.2.4 puede omitir el alias cuando el pipeline
+    agregado no contiene documentos; SQLite devuelve el alias con ``None``.
+    La existencia se comprueba solo en el caso ambiguo, de modo que un
+    resultado no vacío sin alias siga siendo un error visible.
+    """
+    resultado = queryset.aggregate(valor=Sum(campo))
+    if 'valor' in resultado:
+        return vacio if resultado['valor'] is None else resultado['valor']
+    if not queryset.exists():
+        return vacio
+    raise RuntimeError(f'La agregación de {campo} no devolvió el alias esperado.')
 
 
 def _comparar(actual, anterior):
@@ -202,7 +218,7 @@ def trabajador(request, pk):
     _exigir_admin(request.user)
     objeto = get_object_or_404(Trabajador.objects.select_related('cuadrilla', 'huerto'), pk=pk)
     registros = Cosecha.objects.select_related('planilla', 'variedad').filter(trabajador=objeto).order_by('-planilla__fecha', '-pk')
-    capachos = EntregaCapacho.objects.filter(trabajador=objeto).aggregate(total=Sum('cantidad'))['total'] or 0
+    capachos = _suma_mongodb_compatible(EntregaCapacho.objects.filter(trabajador=objeto), 'cantidad', 0)
     horas = _horas(registros)
     resumen = _resumen(registros, EntregaCapacho.objects.filter(trabajador=objeto), horas)
     return render(request, 'pagina/administrador_produccion_trabajador_f7.html', dict(trabajador=objeto, resumen=resumen,

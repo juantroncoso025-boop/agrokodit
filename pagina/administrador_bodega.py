@@ -342,7 +342,7 @@ def crear_despacho(request):
 @require_GET
 def despacho_detalle(request, pk):
     exigir_administrador(request.user)
-    despacho = get_object_or_404(DespachoInventario.objects.prefetch_related('detalles__producto', 'detalles__lote'), pk=pk)
+    despacho = get_object_or_404(DespachoInventario, pk=pk)
     return render(request, 'pagina/administrador_bodega_operacion.html', _contexto(
         titulo=f'Despacho {despacho.pk}', despacho=despacho, formulario=DetalleDespachoForm(), tipo='despacho_detalle'))
 

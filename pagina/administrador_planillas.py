@@ -89,7 +89,7 @@ def _query(datos):
     desde, hasta = _fechas(datos)
     if desde > hasta or (hasta - desde).days > 366 or desde > timezone.localdate():
         raise Http404('El intervalo solicitado no es válido.')
-    qs = Planilla.objects.select_related('creada_por').prefetch_related('trabajadores').filter(fecha__range=(desde, hasta))
+    qs = Planilla.objects.select_related('creada_por').filter(fecha__range=(desde, hasta))
     if datos.get('planilla'):
         try:
             qs = qs.filter(pk=int(datos['planilla']))
@@ -167,7 +167,7 @@ def panel(request):
 @require_GET
 def detalle(request, pk):
     _exigir_admin(request.user)
-    planilla = get_object_or_404(Planilla.objects.select_related('creada_por').prefetch_related('trabajadores'), pk=pk)
+    planilla = get_object_or_404(Planilla.objects.select_related('creada_por'), pk=pk)
     cosechas = list(planilla.cosechas.select_related('trabajador', 'variedad').order_by('trabajador__primer_apellido', 'pk'))
     capachos = list(planilla.entregas_capachos.select_related('trabajador', 'cosecha').order_by('-registrada_en'))
     recepciones = list(RecepcionBodega.objects.filter(cosecha__planilla=planilla).select_related('cosecha'))

@@ -476,7 +476,7 @@ def tareas(request):
     propias, cuadrillas = _tarea_cuadrillas(request, consulta.get('cuadrilla', ''))
     tareas_qs = TareaLaboral.objects.filter(jefe_responsable=request.user, cuadrilla__in=cuadrillas).select_related(
         'huerto', 'cuadrilla'
-    ).prefetch_related('asignaciones__trabajador')
+    )
     todos = TareaLaboral.objects.filter(jefe_responsable=request.user, cuadrilla__in=cuadrillas)
     if consulta.get('huerto'):
         try:
@@ -620,9 +620,9 @@ def tarea_crear(request):
 
 def _tarea_autorizada(request, pk):
     propias, _ = _tarea_cuadrillas(request)
-    tarea = TareaLaboral.objects.select_related('huerto', 'cuadrilla', 'jefe_responsable').prefetch_related(
-        'asignaciones__trabajador', 'historial__usuario'
-    ).filter(pk=pk, cuadrilla__in=propias, jefe_responsable=request.user).first()
+    tarea = TareaLaboral.objects.select_related('huerto', 'cuadrilla', 'jefe_responsable').filter(
+        pk=pk, cuadrilla__in=propias, jefe_responsable=request.user
+    ).first()
     if tarea is None:
         raise Http404
     return tarea, propias
@@ -831,7 +831,7 @@ def incidencias(request):
     propias, cuadrillas = _incidencia_cuadrillas(request, consulta.get('cuadrilla', ''))
     base_qs = IncidenciaLaboral.objects.filter(jefe_responsable=request.user, cuadrilla__in=cuadrillas).select_related(
         'huerto', 'cuadrilla', 'trabajador', 'tarea'
-    ).prefetch_related('seguimientos')
+    )
     incidencias_qs = base_qs
     if consulta.get('huerto'):
         try:
@@ -974,9 +974,9 @@ def incidencia_crear(request):
 
 def _incidencia_autorizada(request, pk):
     propias, _ = _incidencia_cuadrillas(request)
-    incidencia = IncidenciaLaboral.objects.select_related('huerto', 'cuadrilla', 'trabajador', 'tarea', 'jefe_responsable').prefetch_related(
-        'seguimientos__responsable', 'historial__usuario'
-    ).filter(pk=pk, cuadrilla__in=propias, jefe_responsable=request.user).first()
+    incidencia = IncidenciaLaboral.objects.select_related('huerto', 'cuadrilla', 'trabajador', 'tarea', 'jefe_responsable').filter(
+        pk=pk, cuadrilla__in=propias, jefe_responsable=request.user
+    ).first()
     if incidencia is None:
         raise Http404
     return incidencia, propias

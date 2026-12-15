@@ -52,7 +52,7 @@ class AsistenciaPersonalTests(TestCase):
 
     def test_trabajador_no_accede_al_listado_anterior_ni_puede_escribir(self):
         listado = self.client.get(reverse('lista_modulo', args=['asistencias']))
-        self.assertRedirects(listado, reverse('asistencia_personal'))
+        self.assertEqual(listado.status_code, 403)
         self.assertEqual(self.client.post(reverse('asistencia_personal')).status_code, 405)
 
     def test_no_se_puede_consultar_otra_ficha_por_parametro(self):

@@ -21,11 +21,55 @@ from .forms import (AdministradorCuentaForm, AdministradorCuentaEdicionForm,
                     AdministradorEstadoCuentaForm, AdministradorPerfilForm,
                     AdministradorPasswordForm)
 from .models import Trabajador
-from .roles import (ADMINISTRADOR, PERFILES_DEFINITIVOS, ROLES_ANTIGUOS,
-                    asignar_rol, obtener_rol, roles_requeridos)
+from .roles import (ADMINISTRADOR, ALIAS_ROLES, PERFILES_DEFINITIVOS,
+                    ROLES_ANTIGUOS, asignar_rol, obtener_rol, roles_requeridos)
 from .transacciones import transaction
 
 User = get_user_model()
+
+
+def _relaciones_usuarios(usuarios):
+    """Carga grupos y fichas de un lote sin prefetch_related().
+
+    django-mongodb-backend no implementa prefetch_related(). Las dos consultas
+    por lote mantienen la página acotada y evitan una consulta por usuario.
+    """
+    usuarios = list(usuarios)
+    ids = [usuario.pk for usuario in usuarios]
+    grupos_por_usuario = {pk: set() for pk in ids}
+    through = User.groups.through
+    enlaces = list(through.objects.filter(user_id__in=ids).values_list('user_id', 'group_id'))
+    group_ids = {group_id for _, group_id in enlaces}
+    nombres = dict(Group.objects.filter(pk__in=group_ids).values_list('pk', 'name')) if group_ids else {}
+    for usuario_id, group_id in enlaces:
+        nombre = nombres.get(group_id)
+        if nombre:
+            grupos_por_usuario.setdefault(usuario_id, set()).add(nombre)
+    fichas = {
+        ficha.usuario_id: ficha
+        for ficha in Trabajador.objects.filter(usuario_id__in=ids)
+    }
+    for usuario in usuarios:
+        # Evita que la plantilla dispare una consulta inversa por cada fila.
+        usuario._state.fields_cache['ficha_trabajador'] = fichas.get(usuario.pk)
+    return grupos_por_usuario, fichas
+
+
+def _rol_lote(usuario, grupos):
+    if not usuario.is_authenticated or not usuario.is_active:
+        return 'Sin rol'
+    if usuario.is_superuser:
+        return ADMINISTRADOR
+    encontrados = {ALIAS_ROLES.get(nombre, nombre) for nombre in grupos}
+    return encontrados.pop() if len(encontrados) == 1 else 'Sin rol'
+
+
+def _usuarios_con_grupos(nombres=None):
+    through = User.groups.through
+    if nombres is None:
+        return set(through.objects.values_list('user_id', flat=True))
+    group_ids = list(Group.objects.filter(name__in=nombres).values_list('pk', flat=True))
+    return set(through.objects.filter(group_id__in=group_ids).values_list('user_id', flat=True))
 
 
 def invalidar_sesiones_usuario(usuario):
@@ -37,12 +81,14 @@ def invalidar_sesiones_usuario(usuario):
 
 def _consola_contexto(request, **extra):
     usuarios = User.objects.all()
+    usuarios_lista = list(usuarios)
+    grupos_por_usuario, fichas = _relaciones_usuarios(usuarios_lista)
     conflictos = []
-    for usuario in usuarios.select_related('ficha_trabajador').prefetch_related('groups'):
-        grupos = {grupo.name for grupo in usuario.groups.all()}
+    for usuario in usuarios_lista:
+        grupos = grupos_por_usuario.get(usuario.pk, set())
         roles = grupos.intersection((*PERFILES_DEFINITIVOS, *ROLES_ANTIGUOS, 'Trabajador'))
-        tiene_ficha = Trabajador.objects.filter(usuario_id=usuario.pk).exists()
-        if not usuario.is_superuser and (len(roles) != 1 or (usuario.is_active and not tiene_ficha and obtener_rol(usuario) in ('Cosechero', 'Planillero'))):
+        tiene_ficha = usuario.pk in fichas
+        if not usuario.is_superuser and (len(roles) != 1 or (usuario.is_active and not tiene_ficha and _rol_lote(usuario, grupos) in ('Cosechero', 'Planillero'))):
             conflictos.append(usuario.pk)
     datos = {
         'total_cuentas': usuarios.count(),
@@ -59,34 +105,38 @@ def _consola_contexto(request, **extra):
 @roles_requeridos(ADMINISTRADOR)
 @require_GET
 def lista_usuarios(request):
-    queryset = User.objects.select_related('ficha_trabajador').prefetch_related('groups').order_by('username', 'pk')
+    queryset = User.objects.all().order_by('username', 'pk')
     buscar = request.GET.get('buscar', '').strip()[:120]
     perfil = request.GET.get('perfil', '').strip()
     estado = request.GET.get('estado', '').strip()
     vinculacion = request.GET.get('vinculacion', '').strip()
     conflicto = request.GET.get('conflicto', '').strip()
     if buscar:
-        queryset = queryset.filter(Q(username__icontains=buscar) | Q(first_name__icontains=buscar) | Q(last_name__icontains=buscar) | Q(ficha_trabajador__rut__icontains=buscar))
+        user_ids_rut = list(Trabajador.objects.filter(rut__icontains=buscar, usuario_id__isnull=False).values_list('usuario_id', flat=True))
+        queryset = queryset.filter(Q(username__icontains=buscar) | Q(first_name__icontains=buscar) | Q(last_name__icontains=buscar) | Q(pk__in=user_ids_rut))
     if perfil in (*PERFILES_DEFINITIVOS, *ROLES_ANTIGUOS, 'Sin rol'):
         if perfil == 'Sin rol':
-            queryset = queryset.filter(groups__isnull=True)
+            queryset = queryset.exclude(pk__in=_usuarios_con_grupos())
         else:
-            queryset = queryset.filter(groups__name=perfil)
+            queryset = queryset.filter(pk__in=_usuarios_con_grupos((perfil,)))
     if estado == 'activo':
         queryset = queryset.filter(is_active=True)
     elif estado == 'inactivo':
         queryset = queryset.filter(is_active=False)
     if vinculacion == 'vinculado':
-        queryset = queryset.filter(ficha_trabajador__isnull=False)
+        queryset = queryset.filter(pk__in=list(Trabajador.objects.filter(usuario_id__isnull=False).values_list('usuario_id', flat=True)))
     elif vinculacion == 'sin_ficha':
-        queryset = queryset.filter(ficha_trabajador__isnull=True)
+        queryset = queryset.exclude(pk__in=list(Trabajador.objects.filter(usuario_id__isnull=False).values_list('usuario_id', flat=True)))
     if conflicto == 'si':
-        queryset = queryset.filter(Q(groups__isnull=True) | Q(groups__name__in=ROLES_ANTIGUOS)).distinct()
-    pagina = Paginator(queryset.distinct(), 50).get_page(request.GET.get('page'))
+        agrupados = _usuarios_con_grupos()
+        sin_grupo = set(User.objects.exclude(pk__in=agrupados).values_list('pk', flat=True))
+        queryset = queryset.filter(pk__in=sin_grupo | _usuarios_con_grupos(ROLES_ANTIGUOS))
+    pagina = Paginator(queryset, 50).get_page(request.GET.get('page'))
+    grupos_por_usuario, _ = _relaciones_usuarios(list(pagina))
     filas = []
     for usuario in pagina:
-        grupos = list(usuario.groups.values_list('name', flat=True))
-        rol = obtener_rol(usuario)
+        grupos = sorted(grupos_por_usuario.get(usuario.pk, set()))
+        rol = _rol_lote(usuario, grupos)
         filas.append({'usuario': usuario, 'rol': rol, 'grupos': grupos, 'conflicto': not usuario.is_superuser and (rol == 'Sin rol' or len(grupos) != 1)})
     return render(request, 'pagina/administrador_usuarios.html', _consola_contexto(request, pagina=pagina, filas=filas, filtros=request.GET))
 
@@ -121,7 +171,8 @@ def guardar_usuario(request):
 @roles_requeridos(ADMINISTRADOR)
 @require_GET
 def detalle_usuario(request, pk):
-    usuario = get_object_or_404(User.objects.select_related('ficha_trabajador').prefetch_related('groups'), pk=pk)
+    usuario = get_object_or_404(User, pk=pk)
+    _relaciones_usuarios([usuario])
     permisos = sorted(f'{perm.content_type.app_label}.{perm.codename}' for grupo in usuario.groups.all() for perm in grupo.permissions.select_related('content_type'))
     historial = usuario.auditoriaacciones_set.none() if hasattr(usuario, 'auditoriaacciones_set') else []
     historial = []

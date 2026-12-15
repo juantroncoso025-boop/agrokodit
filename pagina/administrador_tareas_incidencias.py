@@ -101,7 +101,7 @@ def _contexto():
 @require_GET
 def panel(request):
     _admin(request.user)
-    qs = TareaLaboral.objects.select_related('huerto', 'cuadrilla', 'jefe_responsable').prefetch_related('asignaciones__trabajador')
+    qs = TareaLaboral.objects.select_related('huerto', 'cuadrilla', 'jefe_responsable')
     qs = _filtros(request, qs, 'tareas').order_by('fecha_limite', '-pk')
     pagina = Paginator(qs, 50).get_page(request.GET.get('page'))
     return render(request, 'pagina/administrador_tareas_incidencias.html', {'tareas': pagina, 'pagina': pagina, 'indicadores': _contexto(), 'filtros': request.GET, 'estados': TareaLaboral.Estado.choices, 'prioridades': TareaLaboral.Prioridad.choices, 'categorias': TareaLaboral.Categoria.choices})
@@ -111,7 +111,7 @@ def panel(request):
 @require_GET
 def incidencias(request):
     _admin(request.user)
-    qs = IncidenciaLaboral.objects.select_related('huerto', 'cuadrilla', 'jefe_responsable', 'trabajador').prefetch_related('seguimientos')
+    qs = IncidenciaLaboral.objects.select_related('huerto', 'cuadrilla', 'jefe_responsable', 'trabajador')
     qs = _filtros(request, qs, 'incidencias').order_by('-fecha_acontecimiento', '-pk')
     pagina = Paginator(qs, 50).get_page(request.GET.get('page'))
     return render(request, 'pagina/administrador_incidencias.html', {'incidencias': pagina, 'pagina': pagina, 'indicadores': _contexto(), 'filtros': request.GET, 'estados': IncidenciaLaboral.Estado.choices, 'prioridades': IncidenciaLaboral.Prioridad.choices, 'categorias': IncidenciaLaboral.Categoria.choices})

@@ -104,6 +104,7 @@ def mostrar_panel(request, plantilla):
     datos = contexto(request.user)
     ficha_sesion = ficha_personal(request.user)
     datos['trabajador_qr'] = ficha_sesion
+    datos['tiene_ficha_personal'] = ficha_sesion is not None
     if obtener_rol(request.user) == TRABAJADOR:
         from .produccion import resumen_personal
         datos['produccion_personal'] = resumen_personal(request.user)
