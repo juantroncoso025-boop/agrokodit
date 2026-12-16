@@ -121,6 +121,10 @@ p { max-width: 68ch; margin: 0 0 24px; color: var(--muted); text-wrap: pretty; }
 .login h1, .modal-login h2 { max-width: 12ch; margin: 18px auto; color: var(--accent); font-size: clamp(2rem, 5vw, 2.7rem); line-height: 1.1; font-weight: 750; letter-spacing: -.045em; }
 .login > p { max-width: 31ch; margin-inline: auto; font-size: .92rem; }
 .login form { display: flex; flex-direction: column; gap: 9px; margin-top: 28px; text-align: left; }
+.campo-contrasena { display: flex; align-items: stretch; gap: 8px; width: 100%; }
+.campo-contrasena input { flex: 1 1 auto; min-width: 0; margin-bottom: 12px; }
+.alternar-contrasena { flex: 0 0 auto; align-self: flex-start; min-height: 50px; margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 5px; color: var(--accent); background: var(--surface); font: inherit; font-size: .78rem; font-weight: 650; cursor: pointer; }
+.alternar-contrasena:hover, .alternar-contrasena:focus-visible { border-color: var(--accent); background: var(--soft); }
 .ayuda-rut { margin: -8px 0 10px; color: var(--muted); font-size: .75rem; line-height: 1.5; }
 label { color: var(--ink); font-size: .84rem; font-weight: 650; }
 input:not([type='hidden']) { width: 100%; min-width: 0; min-height: 50px; margin-bottom: 12px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 5px; color: var(--ink); background: var(--surface); font-size: 1rem; transition: border-color .18s, box-shadow .18s; }

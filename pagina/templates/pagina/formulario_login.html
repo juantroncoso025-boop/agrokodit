@@ -12,7 +12,10 @@
     <input type="text" id="usuario" name="username" value="{{ form.username.value|default:'' }}" placeholder="12345678-5" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="12" data-rut data-permitir-admin="true" aria-describedby="ayuda-rut" required autofocus>
     <small id="ayuda-rut" class="ayuda-rut">Escribe tu RUT sin puntos. El guion se agrega automáticamente.</small>
     <label for="clave">Contraseña</label>
-    <input type="password" id="clave" name="password" autocomplete="current-password" required>
+    <div class="campo-contrasena">
+        <input type="password" id="clave" name="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text" required>
+        <button type="button" class="alternar-contrasena" data-alternar-contrasena aria-controls="clave" aria-pressed="false">Mostrar contraseña</button>
+    </div>
     <button class="boton" type="submit">Iniciar sesión</button>
     <a href="{% url 'password_reset' %}" class="enlace-recuperacion">¿Olvidaste tu contraseña?</a>
 </form>
