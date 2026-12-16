@@ -1,0 +1,144 @@
+/* Responsive common layer: mobile-first, presentation only. */
+html, body { max-width: 100%; overflow-x: hidden; }
+main, main > *, section, article, form, fieldset { min-width: 0; }
+img, svg, video, canvas, iframe { max-width: 100%; }
+button, a, input, select, textarea { max-width: 100%; }
+button, a.boton, input, select, textarea { min-height: 44px; }
+
+/* Contenedores comunes alineados y con padding seguro en pantallas estrechas. */
+.panel-agro,
+.panel-escritorio,
+.admin-produccion,
+.asistencia-personal,
+.offline-app,
+.rh-documentacion,
+.rh-reportes,
+.rh-contratos,
+.rh-asistencia,
+.rh-jornadas,
+.rh-historial,
+.rh-asignaciones {
+    width: min(100%, 1400px);
+    margin-inline: auto;
+    padding-inline: clamp(12px, 4vw, 48px);
+}
+
+/* Tables keep their columns; scrolling stays inside the module. */
+.tabla-responsive,
+.tabla-gestion,
+.tabla-scroll,
+.calendario,
+.calendario-rh {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+}
+.tabla-responsive table,
+.tabla-gestion table,
+.tabla-scroll table { min-width: 620px; }
+
+/* Grids reduce without creating columns narrower than the viewport. */
+.resumen-panel,
+.metricas-panel,
+.admin-indicadores,
+.admin-produccion-indicadores,
+.rh-indicadores,
+.rh-alertas,
+.normas-grid,
+.admin-modulos,
+.admin-graficos,
+.rh-graficos,
+.rh-dos-columnas {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+}
+
+.admin-filtros,
+.admin-produccion-filtros,
+.filtros-panel,
+.rh-filtros,
+.admin-produccion-resumen,
+.herramientas-panel,
+.asistencia-cabecera,
+.acciones,
+.acciones-modulo,
+.rh-acciones,
+.rh-inline-form,
+.rh-asignacion-form {
+    min-width: 0;
+}
+
+.admin-filtros input,
+.admin-filtros select,
+.admin-produccion-filtros input,
+.admin-produccion-filtros select,
+.filtros-panel input,
+.filtros-panel select,
+.rh-filtros input,
+.rh-filtros select,
+.rh-filtros textarea { min-width: 0; max-width: 100%; }
+
+/* Seven-column calendars keep their information with internal scrolling. */
+.dias-semana,
+.semana,
+.cabecera-calendario,
+.semana-calendario {
+    min-width: 560px;
+}
+
+@media (max-width: 700px) {
+    .panel-escritorio,
+    .admin-produccion,
+    .panel-agro { padding-top: 20px; padding-bottom: 36px; }
+    .cabecera-panel,
+    .panel-escritorio .cabecera-panel,
+    .admin-produccion-cabecera,
+    .herramientas-panel,
+    .admin-produccion-resumen,
+    .asistencia-cabecera {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .identidad-panel,
+    .acciones,
+    .acciones-modulo,
+    .admin-produccion-enlaces,
+    .rh-acciones,
+    .rh-inline-form,
+    .rh-asignacion-form,
+    .asistencia-navegacion {
+        width: 100%;
+    }
+    .acciones > *,
+    .acciones-modulo > *,
+    .admin-produccion-enlaces > *,
+    .rh-acciones > *,
+    .rh-inline-form > *,
+    .rh-asignacion-form > *,
+    .asistencia-navegacion > * { flex: 1 1 100%; }
+    .acciones .boton,
+    .acciones-modulo .boton,
+    .admin-produccion-enlaces .boton,
+    .rh-acciones .boton,
+    .asistencia-navegacion .boton { width: 100%; }
+    .tarjeta ul { grid-template-columns: 1fr; }
+    .actividad-inicio { grid-template-columns: 1fr; gap: 32px; }
+    .acceso-inicio { align-items: stretch; flex-direction: column; gap: 18px; }
+    .campo-contrasena { flex-wrap: wrap; }
+    .campo-contrasena input { flex-basis: calc(100% - 52px); }
+    .alternar-contrasena { flex: 0 0 44px; overflow: hidden; padding-inline: 8px; text-indent: -9999px; }
+    .alternar-contrasena::after { content: '\25C9'; display: block; text-indent: 0; }
+}
+
+@media (max-width: 420px) {
+    .panel-agro,
+    .panel-escritorio,
+    .admin-produccion { padding-inline: 12px; }
+    .tarjeta,
+    .tarjetas { padding: 22px 16px; }
+    h1 { font-size: clamp(1.9rem, 10vw, 2.6rem); }
+    .admin-indicadores,
+    .admin-produccion-indicadores,
+    .rh-indicadores,
+    .rh-alertas { grid-template-columns: 1fr; }
+}
