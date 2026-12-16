@@ -142,3 +142,288 @@ button, a.boton, input, select, textarea { min-height: 44px; }
     .rh-indicadores,
     .rh-alertas { grid-template-columns: 1fr; }
 }
+
+/* Ajustes finales mobile-first para todos los escritorios de rol. */
+body {
+    overflow-x: hidden;
+}
+
+main > .container,
+main > .panel-agro,
+main > .panel-escritorio,
+main > .admin-produccion,
+main > .tarjetas {
+    width: min(100%, 1400px);
+    margin-inline: auto;
+}
+
+.panel-escritorio .funciones-panel,
+.panel-escritorio .admin-modulos,
+.panel-escritorio .admin-graficos,
+.admin-produccion-indicadores,
+.admin-modulos,
+.admin-graficos,
+.metricas-panel,
+.resumen-panel {
+    min-width: 0;
+}
+
+.panel-escritorio .modulo-panel,
+.admin-modulo,
+.admin-grafico,
+.admin-actividad,
+.tarjeta-modulo {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.panel-escritorio .modulo-panel .boton,
+.admin-modulo .boton,
+.tarjeta-modulo .boton,
+.acciones-modulo .boton {
+    max-width: 100%;
+    white-space: normal;
+}
+
+.admin-actividad,
+.admin-graficos,
+.admin-modulos,
+.funciones-panel {
+    align-content: start;
+}
+
+.admin-grafico,
+.admin-actividad {
+    min-height: 0;
+}
+
+.admin-grafico p,
+.admin-actividad p,
+.admin-modulo p {
+    overflow-wrap: anywhere;
+}
+
+/* Formularios de filtros y formularios de gestión: una columna segura al tocar. */
+.admin-filtros,
+.admin-produccion-filtros,
+.filtros-panel,
+.formulario-panel,
+.form-grid,
+.campo-formulario {
+    min-width: 0;
+}
+
+.admin-filtros > *,
+.admin-produccion-filtros > *,
+.filtros-panel > *,
+.formulario-panel > *,
+.form-grid > * {
+    min-width: 0;
+}
+
+.admin-filtros input,
+.admin-filtros select,
+.admin-filtros textarea,
+.admin-produccion-filtros input,
+.admin-produccion-filtros select,
+.admin-produccion-filtros textarea,
+.filtros-panel input,
+.filtros-panel select,
+.filtros-panel textarea,
+.formulario-panel input,
+.formulario-panel select,
+.formulario-panel textarea,
+.form-grid input,
+.form-grid select,
+.form-grid textarea {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Las tablas conservan todas sus columnas dentro de un desplazamiento local. */
+.tabla-responsive,
+.tabla-gestion,
+.tabla-scroll,
+.usuarios-admin .tabla-responsive,
+.admin-produccion .tabla-responsive,
+.panel-escritorio .tabla-responsive {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+}
+
+.tabla-responsive table,
+.tabla-gestion table,
+.tabla-scroll table,
+.usuarios-admin .tabla-responsive table,
+.admin-produccion .tabla-responsive table {
+    max-width: none;
+}
+
+/* Barras y gráficos se encogen sin cortar etiquetas ni valores. */
+.barra-fila {
+    min-width: 0;
+}
+
+.barra-fila span,
+.barra-fila b {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.grafico-local {
+    max-width: 100%;
+}
+
+@media (max-width: 1024px) {
+    .panel-escritorio,
+    .admin-produccion,
+    .panel-agro {
+        padding-inline: clamp(16px, 3vw, 32px);
+    }
+
+    .panel-escritorio .cabecera-panel {
+        gap: 20px;
+    }
+
+    .panel-escritorio .funciones-panel,
+    .panel-escritorio .admin-modulos,
+    .panel-escritorio .admin-graficos {
+        gap: 12px;
+    }
+
+    .admin-produccion-filtros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    html {
+        scroll-padding-top: 78px;
+    }
+
+    .cabecera-agrokodit .barra-navegacion {
+        align-items: center;
+    }
+
+    .cabecera-agrokodit .nav-acciones,
+    .cabecera-agrokodit .nav-acciones form {
+        min-width: 0;
+    }
+
+    .cabecera-agrokodit .nav-acciones .boton {
+        max-width: 12rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .panel-escritorio .cabecera-panel,
+    .admin-produccion-cabecera {
+        align-items: stretch;
+    }
+
+    .panel-escritorio .metricas-panel,
+    .resumen-panel,
+    .admin-indicadores,
+    .admin-produccion-indicadores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .panel-escritorio .metricas-panel > div,
+    .admin-indicadores article {
+        padding: 14px;
+    }
+
+    .panel-escritorio .metricas-panel dd,
+    .admin-indicadores strong {
+        font-size: clamp(1.35rem, 7vw, 1.9rem);
+    }
+
+    .acciones-modulo,
+    .admin-produccion-enlaces,
+    .rh-acciones,
+    .rh-inline-form,
+    .rh-asignacion-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .acciones-modulo > *,
+    .admin-produccion-enlaces > *,
+    .rh-acciones > *,
+    .rh-inline-form > *,
+    .rh-asignacion-form > * {
+        width: 100%;
+        max-width: none;
+    }
+
+    .acciones-modulo .boton,
+    .admin-produccion-enlaces .boton,
+    .rh-acciones .boton {
+        width: 100%;
+    }
+
+    .admin-produccion-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-produccion-filtros p:last-of-type,
+    .admin-produccion-filtros button {
+        grid-column: auto;
+    }
+
+    .admin-produccion-resumen {
+        align-items: stretch;
+    }
+
+    .admin-produccion-exportaciones,
+    .admin-produccion-exportaciones .boton {
+        width: 100%;
+    }
+
+    .admin-graficos {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-actividad article {
+        grid-template-columns: 1fr;
+    }
+
+    .tabla-responsive table,
+    .tabla-gestion table,
+    .tabla-scroll table,
+    .admin-produccion .tabla-responsive table {
+        min-width: 620px;
+    }
+}
+
+@media (max-width: 420px) {
+    .panel-escritorio,
+    .admin-produccion,
+    .panel-agro {
+        padding-inline: 12px;
+    }
+
+    .panel-escritorio .metricas-panel,
+    .resumen-panel,
+    .admin-indicadores,
+    .admin-produccion-indicadores {
+        grid-template-columns: 1fr;
+    }
+
+    .panel-escritorio .cabecera-panel,
+    .panel-escritorio .modulo-panel,
+    .admin-grafico,
+    .admin-actividad {
+        padding: 16px;
+    }
+
+    .admin-produccion .grafico-local {
+        min-height: 140px;
+        padding: 10px;
+    }
+}
